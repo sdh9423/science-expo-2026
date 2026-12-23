@@ -50,26 +50,6 @@
   ],
   "works": [
     {
-      "id": "w-2026-001",
-      "field": "art",
-      "title": "지구탈출 요롱이",
-      "creators": [
-        "하영우"
-      ],
-      "team": false,
-      "concept": "탈출 속도",
-      "intent": "지구를 탈출해야해서!",
-      "aiAndSources": "없음",
-      "media": {
-        "type": "image",
-        "url": "works/2026/w-2026-001.jpg"
-      },
-      "thumbnail": "works/2026/w-2026-001-thumb.jpg",
-      "award": "",
-      "date": "2026-11-17",
-      "published": true
-    },
-    {
       "id": "w-2026-002",
       "field": "music",
       "title": "ENSO (El Niño-Southern Oscillation)",
