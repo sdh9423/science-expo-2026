@@ -1,5 +1,5 @@
 /* =========================================================
-   부광고 과학탐구 학술제 우수작 전시관
+   부광고 과학탐구 학술제 온라인 전시관
    작품 정보는 data/works.json 에서 읽어 옵니다.
    이 파일은 고치지 않아도 돼요.
    ========================================================= */
@@ -414,7 +414,7 @@
     $('work-media').textContent = '';   // 영상 iframe을 지워서 소리가 계속 나지 않게 함
     closeLightbox();
     state.current = null;
-    document.title = '부광고 과학탐구 학술제 우수작 전시관';
+    document.title = '부광고 과학탐구 학술제 온라인 전시관';
     if (/^#w-/.test(location.hash)) {
       if (state.openedFromPage) history.back();
       else history.replaceState(null, '', location.pathname + location.search);
