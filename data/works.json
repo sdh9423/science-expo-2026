@@ -818,8 +818,8 @@
       ],
       "team": false,
       "concept": "빛의 반사와 굴절, 전자기파의 진행, 메타물질의 미세 구조, 광학적 은폐와 파동 제어 원리",
-      "intent": "영화에서 자주 등장하는 투명 망토가 실제 과학으로도 가능할지 궁금해서 이 주제를 선택했다. 빛이 물체에 반사되는 원리부터 메타물질을 이용해 빛의 경로를 제어하는 방법까지 카드뉴스로 쉽게 설명하고자 했다. 또한 이러한 기술이 스텔스나 음향 제어 등 다른 공학 분야와도 연결될 수 있다는 점을 소개하고 싶었다.",
-      "aiAndSources": "ChatGPT를 활용해 카드뉴스에 들어갈 일부 이미지를 생성하고 문구를 정리하는 데 도움을 받았다  이미지의 배치와 카드뉴스 구성, 최종 내용 검토 및 편집은 직접 진행했다,",
+      "intent": "영화에서 자주 등장하는 투명 망토가 실제 과학으로도 가능할지 궁금해서 이 주제를 선택했다 \n 빛이 물체에 반사되는 원리부터 메타 물질을 이용해 빛의 경로를 제어하는 방법까지 카드 뉴스로 쉽게 설명하고자 했다. 또한 이러한 기술이 스텔스나 음향 제어 등 다른 공학 분야와도 연결될 수 있다는 점을 소개하고 싶었다.",
+      "aiAndSources": "ChatGPT를 활용해 카드 뉴스에 들어갈 일부 이미지를 생성하고 문구를 정리하는 데 도움을 받았다. 이미지의 배치와 카드 뉴스 구성과 최종 내용 검토 및 편집은 직접 진행했다",
       "media": {
         "type": "image",
         "urls": [
@@ -833,7 +833,7 @@
       },
       "thumbnail": "works/2026/w-2026-038-thumb.jpg",
       "award": "",
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "published": true
     },
     {
@@ -895,6 +895,297 @@
         "note": "컴퓨터에서는 대기실의 ‘키보드 1P 추가’, ‘AI 봇 +1’을 누른 뒤 시작하면 해 볼 수 있어요 (1P: WASD 이동, F·G·H 공격). 여러 명이 휴대폰으로 함께 접속하는 방식은 학술제 현장에서 해 볼 수 있어요."
       },
       "thumbnail": "works/2026/w-2026-041-thumb.jpg",
+      "award": "",
+      "date": "2026-12-23",
+      "published": true
+    },
+    {
+      "id": "w-2026-042",
+      "field": "art",
+      "title": "우리가 벽을 통과할 확률은 완전히 0일까?",
+      "creators": [
+        "김예건"
+      ],
+      "team": false,
+      "concept": "양자 터널링",
+      "intent": "양자 터널링을 그림이나 영상으로 표현하게되면 개념을 충분히 전달하기 어렵다고 판단하여 ppt로 제작해 개념 설명 및 확률에 대해서 설명하고 그 개념을 토대로 우리가 벽을 뚫고 갈 확률을 작성하였습니다",
+      "aiAndSources": "ppt 제작을 AI에게 맡겼습니다.",
+      "media": {
+        "type": "image",
+        "urls": [
+          "works/2026/w-2026-042-1.jpg",
+          "works/2026/w-2026-042-2.jpg",
+          "works/2026/w-2026-042-3.jpg",
+          "works/2026/w-2026-042-4.jpg",
+          "works/2026/w-2026-042-5.jpg",
+          "works/2026/w-2026-042-6.jpg",
+          "works/2026/w-2026-042-7.jpg",
+          "works/2026/w-2026-042-8.jpg"
+        ]
+      },
+      "thumbnail": "works/2026/w-2026-042-thumb.jpg",
+      "award": "",
+      "date": "2026-12-23",
+      "published": true
+    },
+    {
+      "id": "w-2026-043",
+      "field": "story",
+      "title": "스타더스트 스웩",
+      "creators": [
+        "김윤호"
+      ],
+      "team": false,
+      "concept": "우주의 탄생",
+      "intent": "우주의 탄성의 스웩을 보여주기 위해",
+      "aiAndSources": "제미나이",
+      "media": {
+        "type": "text",
+        "text": "태초의 빅뱅, 우주가 터진 순간\n어둠을 찢고 빛이 쏟아진 공간\n수십억 년 전 죽은 별들의 유산\n돌고 돌아 내 몸속에 새겨진 유전자\n내 왼손은 옛날 옛적 폭발한 초신성의 파편\n내 심장은 밤하늘을 떠돌던 별빛의 재현\n93%는 차가운 우주의 원소\n나머지 7%는 치킨에 흔들리는 내 멘탈과 정서\n수억 광년 날아온 먼지들의 기적\n하필이면 '나'라는 우주에 모인 궤적\n별은 졌지만 그 조각들은 살아있어\n오늘도 울고 웃는 너, 존재 자체가 하이라이트!"
+      },
+      "thumbnail": "",
+      "award": "",
+      "date": "2026-12-23",
+      "published": true
+    },
+    {
+      "id": "w-2026-044",
+      "field": "art",
+      "title": "보이지 않는 눈, 군집의 궤적",
+      "creators": [
+        "장민수"
+      ],
+      "team": false,
+      "concept": "군집 지능과 분산 제어 중앙 관제탑 하나가 모든 기체를 일일이 조종하기보다, 각 드론이 주변 기체와의 거리·속도 규칙만 따르며 전체 대형(편대, 원형, 방패 형태 등)을 스스로 유지하는 원리입니다. 새 떼나 물고기 떼가 충돌 없이 방향을 바꾸는 자연의 집단행동을 공학적으로 구현한 개념입니다.",
+      "intent": "현대 전장에서 드론은 단순한 비행 기계를 넘어, 센서로 세상을 읽고 서로 정보를 주고받는 ‘보이지 않는 눈’의 역할을 합니다. 이 작품은 개별 드론이 분산 제어 알고리즘과 통신망을 통해 충돌 없이 하나의 유기적인 대형을 이루는 군집 과학의 원리를 선과 색의 흐름으로 담아냈습니다. 차가운 기계 기술 이면에 숨어 있는 정교한 수학적 질서와, 협력으로 완성되는 방어·정찰 시스템의 역동성을 보여주고자 했습니다",
+      "aiAndSources": "gemini wnwp ckarh",
+      "media": {
+        "type": "image",
+        "url": "works/2026/w-2026-044.jpg"
+      },
+      "thumbnail": "works/2026/w-2026-044-thumb.jpg",
+      "award": "",
+      "date": "2026-12-23",
+      "published": true
+    },
+    {
+      "id": "w-2026-045",
+      "field": "art",
+      "title": "운동선수의 균형 잡기와 무게중심",
+      "creators": [
+        "김도아"
+      ],
+      "team": false,
+      "concept": "안정성과 평형,무게중심",
+      "intent": "운동선수가 한쪽 다리로 균형을 잡는 모습을 중심으로 배치하여 무게중심과 평형의 원리를 쉽게 이해할 수 있도록 표현하였다. 또한 인체 골격, 달리는 사람, 운동화 등의 그림을 함께 넣어 신체의 움직임과 안정성이 과학적 원리와 밀접하게 연결되어 있음을 나타내고자 하였다.",
+      "aiAndSources": "그림을 제작할때 ai를 활용햇다 (출처:챗지피티)",
+      "media": {
+        "type": "image",
+        "url": "works/2026/w-2026-045.jpg"
+      },
+      "thumbnail": "works/2026/w-2026-045-thumb.jpg",
+      "award": "",
+      "date": "2026-12-23",
+      "published": true
+    },
+    {
+      "id": "w-2026-046",
+      "field": "art",
+      "title": "우주를 움직이는 힘",
+      "creators": [
+        "박휘찬"
+      ],
+      "team": false,
+      "concept": "만유인력, 질량과 거리의 관계, 행성의 공전",
+      "intent": "눈에 보이지 않는 중력의 원리를 사람들이 쉽게 이해할 수 있도록 우주와 행성의 그림을 활용한 포스터 형식으로 표현하였다. 일상생활과 우주에서 중력이 작용하는 모습을 시각적으로 보여주어 중력의 중요성과 신비로움을 효과적으로 전달하고자 하였다.",
+      "aiAndSources": "포스터 그림",
+      "media": {
+        "type": "image",
+        "url": "works/2026/w-2026-046.jpg"
+      },
+      "thumbnail": "works/2026/w-2026-046-thumb.jpg",
+      "award": "",
+      "date": "2026-12-23",
+      "published": true
+    },
+    {
+      "id": "w-2026-047",
+      "field": "music",
+      "title": "산과 염기의 충돌",
+      "creators": [
+        "조유신"
+      ],
+      "team": false,
+      "concept": "산과 염기(중화)",
+      "intent": "다양한 산과 염기의 예들과 중화 과정들을 빠르게 소개하고 노래로 만들어서\n사람들의 머리속에 맴돌게 만들어 산과 염기의 계념을 기억할수 있게 만들기 위해 이 형식으로 표현을 하였다",
+      "aiAndSources": "쳇 지피티,수노(음악생성 ai),다양한 ai활용 음악들",
+      "media": {
+        "type": "link",
+        "url": "https://suno.com/s/LsXgGSrs2564Fzvy"
+      },
+      "thumbnail": "works/2026/w-2026-047-thumb.jpg",
+      "award": "",
+      "date": "2026-12-23",
+      "published": true
+    },
+    {
+      "id": "w-2026-048",
+      "field": "art",
+      "title": "운동과 심장의 관계",
+      "creators": [
+        "강민서"
+      ],
+      "team": false,
+      "concept": "혈액순환,산소공급",
+      "intent": "운동을 하면 심장이 더 빠르게 뛰고 혈액순환이 활발해지는 모습을 시각적으로 쉽게 전달하기 위해 이 형식으로 표현하였다. 심장을 중심으로 혈관과 혈액의 흐름을 나타내어 심장이 우리 몸에 산소와 영양분을 공급하는 중요한 역할을 한다는 것을 보여주고 싶었다. 또한 운동 전후의 차이를 표현하여 운동과 심장의 관계를 한눈에 이해할 수 있도록 하였다.",
+      "aiAndSources": "사진을 만들어 달라고했다",
+      "media": {
+        "type": "image",
+        "url": "works/2026/w-2026-048.jpg"
+      },
+      "thumbnail": "works/2026/w-2026-048-thumb.jpg",
+      "award": "",
+      "date": "2026-12-23",
+      "published": true
+    },
+    {
+      "id": "w-2026-049",
+      "field": "music",
+      "title": "별의 먼지",
+      "creators": [
+        "이동건"
+      ],
+      "team": false,
+      "concept": "궤도, 광년, 우주, 은하, 빅뱅, 별의 먼지, 빛, 중력, 빛의 속도, 화학 반응, 원자, 파동, 가설, 증명, 이론",
+      "intent": "복잡하고 차가워 보이는 과학 이론을 인간의 뜨거운 열정, 호기심, 그리고 설렘의 언어로 직관적으로 전달하기 위해서",
+      "aiAndSources": "https://www.google.com/aclk?sa=L&pf=1&ai=DChsSEwiHo4S6xuiYAxUJ2xYFHRR7Ms4YACICCAEQABoCdGw&co=1&ase=2&gclid=Cj0KCQiA3KjZBhDWARIsAKJESt_kFJdvzN6xM4y4Xi_SkppOlqTR5gdfEtLyzDDng-HF5TEPaEmdEv0aArLSEALw_wcB&cid=CAASWeRoyzDFQeHvgPHoMfrDEmWJ8_WBqth0RRaNk4WKDqDwCaYIQfvo3K20KT9OxMlGPf6bfZ7qXU0KesfbOhjy9Vvyk6dFR3A39xSmY7PRLLVcLxto_LiT7OXS&cce=2&category=acrcp_v1_32&sig=AOD64_2D1lXBy38R-ZxPEDzT4I0Oy8pINA&q&nis=4&adurl=https://www.mureka.ai/home?utm_source%3Dgg-search%26utm_campaign%3D23712933359_195200024299_803432108282%26utm_term%3D%25D0%25BC%25D1%2583%25D1%2580%25D0%25B5%25D0%25BA%25D0%25B0%2520%25D0%25B0%25D0%25B8%26utm_medium%3Denglish%26gad_source%3D1%26gad_campaignid%3D23712933359%26gbraid%3D0AAAAA--24DCg-J-3-rjOshd4B4xRMb3as%26gclid%3DCj0KCQiA3KjZBhDWARIsAKJESt_kFJdvzN6xM4y4Xi_SkppOlqTR5gdfEtLyzDDng-HF5TEPaEmdEv0aArLSEALw_wcB&ved=2ahUKEwia24G6xuiYAxVfha8BHW9NBNAQ0Qx6BAgeEAE",
+      "media": {
+        "type": "drive-video",
+        "url": "https://drive.google.com/file/d/1OaRYNbXSYkBMPu1iupto3apri8WkRuwU/view"
+      },
+      "thumbnail": "",
+      "award": "",
+      "date": "2026-12-23",
+      "published": true
+    },
+    {
+      "id": "w-2026-050",
+      "field": "art",
+      "title": "투구게의피",
+      "creators": [
+        "유강선"
+      ],
+      "team": false,
+      "concept": "구리 기반 헤모시아닌과 세균 내독소 응고 면역 원리",
+      "intent": "인류를 백신 오염으로부터 지켜온 투구게 푸른 피의 의학적 가치(LAL 시약)를 알리는 동시에, 무분별한 채혈로 멸종 위기에 처한 투구게를 보호하고 인공 대체제도입을 촉구하기 위해 제작했습니다.",
+      "aiAndSources": "제미나이(이미지생성),출처:고등학교 통합과학 교과서,EBS 다큐프라임, 국립생물자원관,네이버 지식백과,과학동아,사이언즈 타임즈",
+      "media": {
+        "type": "image",
+        "url": "works/2026/w-2026-050.jpg"
+      },
+      "thumbnail": "works/2026/w-2026-050-thumb.jpg",
+      "award": "",
+      "date": "2026-12-23",
+      "published": true
+    },
+    {
+      "id": "w-2026-051",
+      "field": "art",
+      "title": "빛에 따른 사진의 차이",
+      "creators": [
+        "정필재"
+      ],
+      "team": false,
+      "concept": "빛의 직진과 반사, 빛의 반사 법칙, 빛의 산란, 빛과 그림자의 형성",
+      "intent": "빛의 방향에 따라 사진에서 사람의 인상이 어떻게 달라지는지 쉽게 보여주고 싶어서 이 주제를 선정하였고, 정면광/측면광/역광으로 촬영한 인물 사진을 비교하는 포스터 형식으로 표현해 빛의 직진과 반사 원리를 이해할 수 있도록 하고 싶어서 이 주제를 선정하였습니다.",
+      "aiAndSources": "빛의 직진과 반사, 빛의 반사 법칙, 빛의 산란, 빛과 그림자의 형성이라는 제가 잘 알지 못하는 부분의 개념과 포스터에 사용할 사진 자료를 찾는 용도로 ai를 사용하였습니다.",
+      "media": {
+        "type": "image",
+        "url": "works/2026/w-2026-051.jpg"
+      },
+      "thumbnail": "works/2026/w-2026-051-thumb.jpg",
+      "award": "",
+      "date": "2026-12-23",
+      "published": true
+    },
+    {
+      "id": "w-2026-052",
+      "field": "game",
+      "title": "산과 염기로 해결하는 고대 던전 탈출",
+      "creators": [
+        "김준우"
+      ],
+      "team": false,
+      "concept": "산과 염기",
+      "intent": "고대인들은 우리가 흔히 아는 과학적 상식을 흔히 '신' 또는 '하늘'에 빗대어 표현하곤 했다. 이를 토대로 고대 던전과 산과 염기의 특징과 신비로운 반응성들에 관심이 있었기 때문에, 산과 염기를 신성시 여겼던 고대인의 던전을 탈출하는 게임을 만들었다.",
+      "aiAndSources": "생성형 AI [Gemini]를 이용하여, 플레이어 이동의 기초 토대를 잡고, 디자인과 사운드효과음)을 설정했다. 또한, 개발 당시 플레이어가 움직이지 않던 오류들과 문제 출제 오류들이 발견되어 AI를 활용하여 오류를 수정했다.",
+      "media": {
+        "type": "none",
+        "note": "파이썬(tkinter)으로 만든 컴퓨터용 게임이라 웹에서는 바로 해 볼 수 없어요. 학술제 현장에서 만나 보세요."
+      },
+      "thumbnail": "",
+      "award": "",
+      "date": "2026-12-23",
+      "published": true
+    },
+    {
+      "id": "w-2026-053",
+      "field": "story",
+      "title": "한 끼에 담긴 생명",
+      "creators": [
+        "김병현"
+      ],
+      "team": false,
+      "concept": "단백질과 아미노산, 광합성,소화와 흡수",
+      "intent": "한 끼의 식사가 단순히 배를 채우는 행위가 아니라, 자연에서 시작된 생명이 또 다른 생명을 이어 주는 과정이라 생각하기 때문이다",
+      "aiAndSources": "챗 지피티",
+      "media": {
+        "type": "image",
+        "url": "works/2026/w-2026-053.jpg"
+      },
+      "thumbnail": "works/2026/w-2026-053-thumb.jpg",
+      "award": "",
+      "date": "2026-12-23",
+      "published": true
+    },
+    {
+      "id": "w-2026-054",
+      "field": "game",
+      "title": "실험실 탈출 RPG: 역학적 시스템의 수호자",
+      "creators": [
+        "곽휘문"
+      ],
+      "team": false,
+      "concept": "역학적 시스템과 힘과 운동",
+      "intent": "배운 내용을 확인할 때 재밌고 흥미를 느끼며 복습 할 수 있도록 보통 사람들이 재미를 느끼는 게임 형식으로 표현했음.",
+      "aiAndSources": "게임 코드 제작 부분과 이미지 생성, 효과음 생성에 사용함.",
+      "media": {
+        "type": "none",
+        "note": "구글 사이트로 만든 게임이에요. 공개 주소가 준비되면 여기에서 바로 열 수 있어요."
+      },
+      "thumbnail": "",
+      "award": "",
+      "date": "2026-12-23",
+      "published": true
+    },
+    {
+      "id": "w-2026-055",
+      "field": "game",
+      "title": "지하실에서의 악몽",
+      "creators": [
+        "남지율",
+        "정상윤",
+        "정진홍"
+      ],
+      "team": true,
+      "concept": "산과 염기, 이를 이용한 중화반응과 실생활에서 중화반응",
+      "intent": "다양한 상황에서의 반응들을 게임 형식으로 만들어서 사람들이 보다 친근하고 쉽게 이러한 현상을 알 수 있을 것 같았다. 특히 다양한 게임들에서 쓰이는 '상성'의 개념과 비슷하게 만들어 알기 쉽게 만들었다",
+      "aiAndSources": "코드의 오류를 수정하는 데, 처음 컷신 이미지에 사용",
+      "media": {
+        "type": "none",
+        "note": "컴퓨터에 내려받아 실행하는 게임이라 웹에서는 바로 해 볼 수 없어요. 학술제 현장에서 만나 보세요."
+      },
+      "thumbnail": "",
       "award": "",
       "date": "2026-12-23",
       "published": true
