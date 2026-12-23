@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>부광고 과학탐구 학술제 우수작 전시관</title>
+  <meta name="description" content="부광고등학교 과학탐구 학술제에서 우수작으로 뽑힌 학생 작품을 모은 온라인 전시관이에요.">
+  <!-- 검색 사이트에 나오지 않게 합니다. 검색에 나와도 괜찮으면 이 줄을 지우세요. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1D3266">
+
+  <!-- 카카오톡·링크 공유 미리보기. 주소가 바뀌면 og:url 과 og:image 의 주소도 같이 바꾸세요. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="부광고 과학탐구 학술제 우수작 전시관">
+  <meta property="og:description" content="과학 개념을 영상, 미술, 음악, 글, 게임으로 표현한 학생 작품을 감상해 보세요.">
+  <meta property="og:url" content="https://sdh9423.github.io/science-expo-2026/">
+  <meta property="og:image" content="https://sdh9423.github.io/science-expo-2026/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="stylesheet" href="assets/fonts/pretendard/pretendard.css">
+  <link rel="stylesheet" href="assets/fonts/jua/jua.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">작품 목록으로 바로 가기</a>
+
+  <header class="hero">
+    <div class="hero__inner">
+      <div class="hero__text">
+        <p class="hero__tag" id="hero-tag">2026 부광고등학교 과학탐구 학술제</p>
+        <h1 class="hero__title" id="hero-title">부광고 학생들의
+과학 작품 스티커북</h1>
+        <p class="hero__desc" id="hero-desc">과학 개념을 영상, 미술, 음악, 글, 게임으로 표현한 작품을 눌러서 감상해 보세요.</p>
+        <div class="hero__row">
+          <dl class="stats" aria-label="전시 현황">
+            <div class="stat"><dt>작품</dt><dd id="stat-works">-</dd></div>
+            <div class="stat"><dt>참여 학생</dt><dd id="stat-students">-</dd></div>
+            <div class="stat"><dt>분야</dt><dd id="stat-fields">-</dd></div>
+          </dl>
+          <button type="button" class="qr-button" id="qr-button">
+            <img src="assets/img/yorong-wave.webp" alt="" width="44" height="44">
+            QR 코드 크게 보기
+          </button>
+        </div>
+      </div>
+      <div class="hero__art">
+        <svg class="hero__orbit" viewBox="0 0 520 460" aria-hidden="true" focusable="false">
+          <ellipse cx="260" cy="250" rx="248" ry="120" transform="rotate(-14 260 250)" fill="none" stroke="#1D3266" stroke-width="2.5" stroke-dasharray="10 12" opacity="0.45"/>
+          <path transform="translate(40 70)" d="M0 -20 C4 -5 5 -4 20 0 C5 4 4 5 0 20 C-4 5 -5 4 -20 0 C-5 -4 -4 -5 0 -20 Z" fill="#FFC83D" stroke="#1D3266" stroke-width="3" stroke-linejoin="round"/>
+          <path transform="translate(470 400) scale(0.8)" d="M0 -20 C4 -5 5 -4 20 0 C5 4 4 5 0 20 C-4 5 -5 4 -20 0 C-5 -4 -4 -5 0 -20 Z" fill="#FFFFFF" stroke="#1D3266" stroke-width="3" stroke-linejoin="round"/>
+          <path transform="translate(96 420) scale(0.6)" d="M0 -20 C4 -5 5 -4 20 0 C5 4 4 5 0 20 C-4 5 -5 4 -20 0 C-5 -4 -4 -5 0 -20 Z" fill="#FFC83D" stroke="#1D3266" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="492" cy="96" r="6" fill="#1D3266"/>
+          <circle cx="18" cy="300" r="5" fill="#1D3266"/>
+        </svg>
+        <img class="hero__yorong" src="assets/img/yorong-space.webp" width="850" height="755"
+             alt="지구 옆을 날아가는 부광고 캐릭터 요롱이">
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="분야 고르기">
+    <div class="tabs__inner" id="tabs"></div>
+  </nav>
+
+  <main id="main" class="main" tabindex="-1">
+    <p class="status" id="status" role="status">작품을 불러오는 중이에요…</p>
+    <div id="sections"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <img src="assets/img/yorong-smile.webp" alt="" width="64" height="64">
+      <p>작품의 저작권은 제작한 학생에게 있습니다. 무단 복제·배포를 금합니다.<br>
+        <span id="footer-event">2026 부광고등학교 과학탐구 학술제</span></p>
+    </div>
+  </footer>
+
+  <!-- 작품 상세 보기 -->
+  <dialog class="dialog work" id="work-dialog" aria-labelledby="work-title">
+    <div class="dialog__bar">
+      <span class="work__field" id="work-field"></span>
+      <button type="button" class="icon-button" data-close aria-label="닫기">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="work__media" id="work-media"></div>
+    <div class="work__body">
+      <h2 class="work__title" id="work-title"></h2>
+      <p class="work__format" id="work-format" hidden></p>
+      <p class="work__meta" id="work-meta"></p>
+      <div class="work__section">
+        <h3>담은 과학 개념</h3>
+        <p><span class="tag" id="work-concept"></span></p>
+      </div>
+      <div class="work__section">
+        <h3>표현 의도</h3>
+        <p class="work__intent" id="work-intent"></p>
+      </div>
+      <div class="work__actions">
+        <button type="button" class="pill-button" id="work-qr">이 작품 QR 코드</button>
+      </div>
+      <div class="work__sources" id="work-sources-wrap">
+        <h3>생성형 AI 활용과 출처</h3>
+        <p id="work-sources"></p>
+      </div>
+    </div>
+    <div class="lightbox" id="lightbox" hidden>
+      <img id="lightbox-img" alt="">
+      <button type="button" class="icon-button lightbox__close" id="lightbox-close" aria-label="크게 보기 닫기">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </dialog>
+
+  <!-- QR 코드 -->
+  <dialog class="dialog qr" id="qr-dialog" aria-labelledby="qr-title">
+    <div class="dialog__bar">
+      <h2 class="qr__title" id="qr-title">이 페이지 QR 코드</h2>
+      <button type="button" class="icon-button" data-close aria-label="닫기">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="qr__body">
+      <p class="qr__warning" id="qr-warning" hidden>지금은 내 컴퓨터 주소(localhost)라서 이 QR로는 다른 기기에서 열 수 없어요. GitHub Pages에 올린 주소에서 QR을 만들어 주세요.</p>
+      <canvas class="qr__canvas" id="qr-canvas" role="img" aria-label="QR 코드"></canvas>
+      <p class="qr__url" id="qr-url"></p>
+      <button type="button" class="pill-button pill-button--solid" id="qr-download">PNG로 저장</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="alert" hidden></div>
+
+  <noscript><p class="noscript">이 전시관은 자바스크립트를 켜야 볼 수 있어요.</p></noscript>
+
+  <script src="assets/vendor/qrcode-generator/qrcode.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
