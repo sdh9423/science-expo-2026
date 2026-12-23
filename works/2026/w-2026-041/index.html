@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>원소 배틀: 화학 아레나 (큰 화면)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;600;700;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">CHEM-ARENA</span>
+        <h1>원소 배틀: 화학 아레나</h1>
+      </div>
+      <div class="topbar-actions">
+        <span id="gamepad-status" class="gamepad-badge">🎮 패드 미연결</span>
+        <button id="btn-guide" class="btn-ghost" type="button">화합물 · 화학 반응 도감</button>
+        <button id="btn-mute" class="btn-ghost" type="button">🔊 사운드 ON</button>
+      </div>
+    </header>
+
+    <!-- 1. 카훗/잭박스 스타일 호스트 로비 -->
+    <section id="screen-lobby" class="screen active">
+      <div class="host-lobby-grid">
+        <!-- 왼쪽: QR & 방 코드 입장 안내 -->
+        <div class="join-panel">
+          <div class="room-code-box">
+            <span class="room-label">스마트폰 접속 방 코드</span>
+            <div id="host-room-code" class="room-code">----</div>
+          </div>
+          <div class="qr-box">
+            <img id="host-qr-img" alt="QR 코드" />
+          </div>
+          <p id="host-join-url" class="join-url">접속 주소 불러오는 중...</p>
+          <div class="local-quick-actions">
+            <button id="btn-toggle-kb1" class="btn-ghost small" type="button">⌨️ 키보드 1P 추가</button>
+            <button id="btn-toggle-kb2" class="btn-ghost small" type="button">⌨️ 키보드 2P 추가</button>
+            <button id="btn-add-ai" class="btn-ghost small" type="button">🤖 AI 봇 +1</button>
+            <button id="btn-clear-ai" class="btn-ghost small" type="button">봇 비우기</button>
+          </div>
+        </div>
+
+        <!-- 오른쪽: 참가자 슬롯 & 원소 조합 현황 -->
+        <div class="roster-panel">
+          <div class="roster-header">
+            <div>
+              <h2>참가자 대기실 (<span id="roster-count">0</span> / 6명)</h2>
+              <p>스마트폰으로 QR을 찍어 원소 2개를 고르세요! (오토에임 지원)</p>
+            </div>
+            <div><label>모드 <select id="match-mode"><option value="ffa">개인전</option><option value="team">3 vs 3 팀전</option></select></label> <label>맵 <select id="match-map"><option value="random">랜덤</option><option value="classic">클래식</option><option value="cross">교차로</option><option value="open">광장</option></select></label></div><button id="btn-start-match" class="btn-primary" type="button">⚡ 화학 아레나 시작! (60초)</button>
+          </div>
+          <p style="font-size:12px">팀전: 참가 순서대로 청팀/홍팀 교대 배정 · 빈자리는 AI로 채움</p><div id="roster-list" class="roster-list"></div>
+          <div id="science-tip-bar" class="science-tip-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 화학 아레나 화면 -->
+    <section id="screen-battle" class="screen">
+      <div class="brawl-hud-bar">
+        <div id="brawl-scoreboard" class="brawl-scoreboard"></div>
+        <div class="hud-center">
+          <span style="font-size:11px;color:#94a3b8;font-weight:700">남은 시간</span>
+          <strong id="overdrive-label" hidden style="color:#facc15;font-size:12px">⚡ OVERDRIVE</strong><div id="hud-timer" class="hud-timer">60</div>
+        </div>
+      </div>
+
+      <div id="reaction-banner" class="reaction-banner hidden">
+        <span id="reaction-eq" class="reaction-eq"></span>
+        <span id="reaction-desc" class="reaction-desc"></span>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="battle-canvas" width="960" height="540"></canvas>
+      </div>
+
+      <!-- 궁극기 발동 풀스크린 컷인 오버레이 -->
+      <div id="ult-cutin" class="ult-cutin hidden">
+        <div class="ult-cutin-inner">
+          <div id="ult-cutin-caster" class="ult-cutin-caster">1P 궁극기 발동!</div>
+          <div id="ult-cutin-formula" class="ult-cutin-formula">H₂O</div>
+          <div id="ult-cutin-name" class="ult-cutin-name">초고압 스팀 분출!</div>
+        </div>
+      </div>
+
+      <div class="battle-footer">
+        <div class="key-guide">
+          📱 스마트폰 컨트롤러 또는 ⌨️ 1P(<kbd>WASD</kbd>+<kbd>F</kbd>/<kbd>G</kbd>/<kbd>H</kbd>) · 2P(<kbd>방향키</kbd>+<kbd>Num7/8/9</kbd>) · 🎮 패드 지원 · <strong>자동 조준!</strong>
+        </div>
+        <button id="btn-quit-match" class="btn-ghost small" type="button">대기실로 나가기</button>
+      </div>
+    </section>
+
+    <!-- 3. 결과 순위 모달 -->
+    <div id="modal-result" class="modal hidden">
+      <div class="modal-card result-card">
+        <div class="result-badge">ARENA RESULT</div>
+        <h2 id="result-title">🏆 1위 발표!</h2>
+        <div id="result-rankings" class="result-rankings"></div>
+        <div class="result-reactions">
+          <h3>⚗️ 이번 난투에서 발동한 화학 반응</h3>
+          <ul id="result-reaction-list"></ul>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-rematch" class="btn-primary" type="button">🔄 바로 다시 한 판!</button>
+          <button id="btn-back-lobby" class="btn-ghost" type="button">🧪 대기실로 돌아가기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 도감 모달 -->
+    <div id="modal-guide" class="modal hidden">
+      <div class="modal-card guide-card">
+        <h2>⚗️ 화합물 궁극기 & 아레나 화학 반응 도감</h2>
+        <div id="guide-content" class="guide-grid"></div>
+        <div class="modal-actions">
+          <button id="btn-close-guide" class="btn-primary" type="button">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
