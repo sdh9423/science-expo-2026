@@ -165,7 +165,8 @@
   function renderHeader() {
     var s = state.site;
     var event = [s.year, s.school, s.eventName].filter(Boolean).join(' ');
-    if (event) { $('hero-tag').textContent = event; $('footer-event').textContent = event; }
+    if (event) $('footer-event').textContent = event;
+    if (s.tag || event) $('hero-tag').textContent = s.tag || event;
     if (s.title) $('hero-title').textContent = s.title;
     if (s.description) $('hero-desc').textContent = s.description;
 
