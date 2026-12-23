@@ -93,7 +93,7 @@
     if ((media.type === 'youtube' || media.type === 'audio') && isYoutube(media.url)) {
       return 'https://i.ytimg.com/vi/' + youtubeId(media.url) + '/hqdefault.jpg';
     }
-    if (media.type === 'image' && media.url) return media.url;
+    if (media.type === 'image') return (media.urls && media.urls[0]) || media.url || '';
     return '';
   }
 
@@ -313,11 +313,31 @@
         ]));
         break;
       case 'image':
-        var imgButton = el('button', { type: 'button', className: 'media-image', 'aria-label': title + ' 크게 보기' }, [
-          el('img', { src: url, alt: title })
-        ]);
-        imgButton.addEventListener('click', function () { openLightbox(url, title); });
-        box.appendChild(imgButton);
+        // url 하나 또는 urls 여러 장 (카드뉴스·여러 쪽 작품)
+        var urls = media.urls && media.urls.length ? media.urls : [url];
+        urls.forEach(function (u, i) {
+          var label = urls.length > 1 ? title + ' ' + (i + 1) + '/' + urls.length : title;
+          var imgButton = el('button', { type: 'button', className: 'media-image', 'aria-label': label + ' 크게 보기' }, [
+            el('img', { src: u, alt: label, loading: i ? 'lazy' : null })
+          ]);
+          imgButton.addEventListener('click', function () { openLightbox(u, label); });
+          box.appendChild(imgButton);
+        });
+        if (urls.length > 1) box.appendChild(el('div', { className: 'media-panel' }, [el('p', { text: '모두 ' + urls.length + '장이에요. 아래로 내려 보고, 누르면 크게 볼 수 있어요.' })]));
+        break;
+      case 'text':
+        // 시·글 작품: 줄바꿈을 그대로 보여 줌
+        box.appendChild(el('div', { className: 'media-text' }, [el('p', { text: media.text || '' })]));
+        break;
+      case 'html':
+        // 저장소에 넣어 둔 학생 웹 게임·가상실험
+        box.appendChild(el('div', { className: 'media-frame media-frame--doc' }, [
+          iframe(url, title + ' 게임', { sandbox: 'allow-scripts allow-same-origin allow-popups allow-forms allow-pointer-lock allow-modals' })
+        ]));
+        box.appendChild(el('div', { className: 'media-panel' }, [
+          el('p', { text: '화면이 작으면 새 창에서 크게 해 보세요.' }),
+          el('a', { className: 'pill-button pill-button--solid', href: url, target: '_blank', rel: 'noopener', text: '새 창에서 열기' })
+        ]));
         break;
       case 'pdf':
         // 휴대폰은 페이지 안 PDF 보기가 잘 안 되므로 표지와 열기 버튼만 보여 줌
@@ -358,6 +378,7 @@
       default:
         if (poster) box.appendChild(el('img', { className: 'media-poster', src: poster, alt: '' }));
     }
+    if (media.note) box.appendChild(el('div', { className: 'media-panel' }, [el('p', { text: media.note })]));
   }
 
   function openWork(w) {

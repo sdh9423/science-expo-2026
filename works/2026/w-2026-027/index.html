@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>중력 슬링샷</title>
+<meta name="claude:search" content="행성의 중력을 이용해 우주선을 목표 지점까지 날려 보내는 물리 퍼즐 게임. 끌어서 조준하고 놓아서 발사하며, 다섯 단계를 차례로 깬다. 어두운 우주 배경의 새총 방식 궤도 게임.">
+<style>
+body{margin:0;background:#0b1020;color:#e8ecf8;font:15px/1.6 system-ui,sans-serif}
+main{max-width:800px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}
+canvas{width:100%;aspect-ratio:8/5;display:block;background:#11182e;border-radius:12px;touch-action:none;cursor:crosshair}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button{font:inherit;color:#e8ecf8;background:#223056;border:1px solid #3a4a7c;border-radius:8px;padding:4px 12px;cursor:pointer}
+button[aria-pressed=true]{background:#ffd166;color:#111;border-color:#ffd166}
+label{display:flex;gap:6px;align-items:center}
+#msg{min-height:1.6em;font-weight:600}
+</style></head><body><main>
+<h1>🚀 중력 슬링샷</h1>
+<div>화면을 누른 채 <b>날아갈 방향의 반대로</b> 끌었다가 놓으세요. 행성의 중력을 이용해 초록색 포털에 도착하면 성공! 비행 중에 화면을 누르면 바로 처음 위치로 돌아와요.</div>
+<div class="bar" id="levels"></div>
+<canvas id="c" width="800" height="500" aria-label="게임 화면"></canvas>
+<div id="msg" role="status"></div>
+<div class="bar">
+<button id="retry">비행 취소</button><button id="next">다음 단계 →</button>
+<label>행성 질량 <input type="range" id="mass" min="50" max="150" step="10" value="100"><span id="mv">100%</span></label>
+</div>
+<p><b>과학 한 스푼</b> · 중력은 행성이 무거울수록 세지고, 거리의 제곱에 반비례해 약해집니다(F = GMm/r²). 그래서 행성 가까이를 스치면 궤도가 크게 휩니다. 질량 막대를 바꿔 차이를 확인해 보세요. 단계는 100%에 맞춰 설계했어요. 포털의 점선 안으로 들어가면 빨려 들어가는데, 이건 게임을 위해 넣은 상상의 힘이에요.</p>
+</main>
+<script>
+//SIM
+const DT=1/120, MAXV=420, PULL=3;  // portal suction reaches PULL x its radius
+const LEVELS=[
+ {name:"첫 번째 중력",ship:[90,250],goal:[710,250,24],planets:[[400,330,40,3.0e6]]},
+ {name:"휘어서 넣기",ship:[90,420],goal:[690,400,21],planets:[[380,330,55,6.0e6]]},
+ {name:"좁은 문 통과",ship:[90,420],goal:[710,90,18],planets:[[400,140,50,5.0e6],[400,370,50,5.0e6]]},
+ {name:"블랙홀 등장",ship:[80,250],goal:[720,110,17],planets:[[300,170,24,8.0e6],[520,330,55,6.5e6]]},
+ {name:"블랙홀 뒤편",ship:[90,90],goal:[710,430,13],planets:[[400,250,22,9.0e6],[600,280,34,2.5e6],[300,400,36,3.0e6],[530,400,28,3.0e6]]}
+];
+function step(s,L,k){
+  for(const [px,py,r,gm] of L.planets){
+    const dx=px-s.x,dy=py-s.y,d=Math.hypot(dx,dy);
+    if(d<r+5) return "crash";
+    const a=gm*k/(d*d*d); s.vx+=a*dx*DT; s.vy+=a*dy*DT;
+  }
+  const hx=L.goal[0]-s.x,hy=L.goal[1]-s.y,h=Math.hypot(hx,hy),R=L.goal[2]*PULL;
+  if(h<R){ // suction: turn the velocity toward the portal and speed up
+    const w=1-h/R,ux=hx/h,uy=hy/h,v=Math.hypot(s.vx,s.vy);
+    s.vx+=((ux*v-s.vx)*w*10+ux*500*w)*DT; s.vy+=((uy*v-s.vy)*w*10+uy*500*w)*DT;
+  }
+  s.x+=s.vx*DT; s.y+=s.vy*DT; s.t+=DT;
+  if(Math.hypot(L.goal[0]-s.x,L.goal[1]-s.y)<L.goal[2]) return "win";
+  if(s.x<-200||s.x>1000||s.y<-200||s.y>700||s.t>15) return "lost";
+  return null;
+}
+//ENDSIM
+const $=i=>document.getElementById(i), cv=$("c"), g=cv.getContext("2d");
+let lv=0, done=[], ship, state, aim=null, trail=[], shots=0, k=1, timer=0, won=null;
+const stars=Array.from({length:90},(_,i)=>[(i*137.5)%800,(i*i*53.7)%500]);
+function reset(){clearTimeout(timer);const L=LEVELS[lv];ship={x:L.ship[0],y:L.ship[1],vx:0,vy:0,t:0};state="ready";aim=null;
+  $("msg").textContent=`${lv+1}단계 · ${L.name} (시도 ${shots}번)`;}
+function load(i){lv=i;shots=0;trail=[];reset();buttons();}
+function buttons(){$("levels").replaceChildren(...LEVELS.map((L,i)=>{const b=document.createElement("button");
+  b.textContent=(i+1)+(done.includes(i)?" ✓":"");b.setAttribute("aria-pressed",i===lv);b.onclick=()=>load(i);return b;}));
+  $("next").hidden=lv===LEVELS.length-1;}
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*500/r.height];}
+function velocity(){let vx=(aim.from[0]-aim.to[0])*2.5,vy=(aim.from[1]-aim.to[1])*2.5;const v=Math.hypot(vx,vy);
+  if(v>MAXV){vx*=MAXV/v;vy*=MAXV/v;}return[vx,vy];}
+cv.onpointerdown=e=>{if(state==="win"&&lv<LEVELS.length-1)return;if(state!=="ready")reset();const p=pos(e);aim={from:p,to:p};cv.setPointerCapture(e.pointerId);};
+cv.onpointermove=e=>{if(aim)aim.to=pos(e);};
+cv.onpointercancel=()=>aim=null;
+cv.onpointerup=e=>{if(!aim)return;aim.to=pos(e);const[vx,vy]=velocity();aim=null;
+  if(Math.hypot(vx,vy)<30)return;ship.vx=vx;ship.vy=vy;state="fly";trail=[];shots++;$("msg").textContent="비행 중…";};
+$("retry").onclick=reset;
+$("next").onclick=()=>load(Math.min(lv+1,LEVELS.length-1));
+$("mass").oninput=e=>{k=e.target.value/100;$("mv").textContent=e.target.value+"%";trail=[];reset();};
+function circle(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+let angle=0;
+function shape(c,pts){g.fillStyle=c;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();}
+function oval(x,y,rx,ry,c,a=0,b=7,w=0){g.beginPath();g.ellipse(x,y,rx,ry,-.3,a,b);
+  if(w){g.strokeStyle=c;g.lineWidth=w;g.stroke();}else{g.fillStyle=c;g.fill();}}
+function rocket(x,y,a,fire){g.save();g.translate(x,y);g.rotate(a);
+  if(fire){const f=Math.random()*7;shape("#ff8c42",[[-11,-5],[-24-f,0],[-11,5]]);shape("#ffe08a",[[-11,-2.5],[-18-f/2,0],[-11,2.5]]);}
+  shape("#ff5d5d",[[-4,-6],[-13,-12],[-11,-4]]);shape("#ff5d5d",[[-4,6],[-13,12],[-11,4]]);
+  g.fillStyle="#f4f6fb";g.beginPath();g.moveTo(17,0);g.quadraticCurveTo(6,-10,-11,-6);g.lineTo(-11,6);g.quadraticCurveTo(6,10,17,0);g.fill();
+  shape("#ff5d5d",[[17,0],[10,-4.5],[10,4.5]]);circle(1,0,3.8,"#33456e");circle(1,0,2.6,"#7fd6ff");g.restore();}
+function boom(x,y){const star=(R,c)=>shape(c,Array.from({length:16},(_,i)=>{const d=i%2?R*.45:R,t=i*Math.PI/8;return[x+d*Math.cos(t),y+d*Math.sin(t)]}));
+  star(22,"#ff6b6b");star(13,"#ffd166");}
+function planet(x,y,r,type){
+  const halo=g.createRadialGradient(x,y,r,x,y,r*(1+1.2*k));
+  halo.addColorStop(0,"rgba(130,160,255,.22)");halo.addColorStop(1,"rgba(130,160,255,0)");circle(x,y,r*(1+1.2*k),halo);
+  if(r<30){ // black hole
+    oval(x,y,r*2.1,r*.65,"#ff9f45",0,7,5);oval(x,y,r*1.7,r*.5,"#ffd58a",0,7,3);circle(x,y,r,"#000");
+    g.strokeStyle="#c58bff";g.lineWidth=2;g.beginPath();g.arc(x,y,r+1,0,7);g.stroke();
+    oval(x,y,r*2.1,r*.65,"#ff9f45",0,Math.PI,5);return;}
+  const[hi,mid,lo]=[["#9fd8ff","#2f7fe0","#123a7a"],["#ffd9a0","#d98a3d","#6b3416"],["#ffb199","#c8503a","#5c1c18"],["#e6c9ff","#8d5fd3","#35206b"]][type];
+  if(type===1)oval(x,y,r*1.65,r*.45,"#e8cf9a",Math.PI,Math.PI*2,6); // ring behind
+  g.save();g.beginPath();g.arc(x,y,r,0,7);g.clip();circle(x,y,r,mid);
+  if(type===0)for(const[dx,dy,w,h]of[[-.35,-.25,.45,.3],[.3,.25,.38,.45],[.45,-.5,.3,.18],[-.4,.55,.3,.2]])oval(x+dx*r,y+dy*r,w*r,h*r,"#4caf6a");
+  if(type===1||type===3)for(const[dy,h,c]of[[-.55,.14,hi],[-.15,.09,lo],[.25,.18,hi],[.65,.1,lo]])oval(x,y+dy*r,r*1.4,h*r,c);
+  if(type===2)for(const[dx,dy,d]of[[-.3,-.3,.22],[.35,.1,.28],[-.15,.45,.15],[.3,-.5,.11]]){circle(x+dx*r,y+dy*r,d*r,lo);circle(x+dx*r+1.5,y+dy*r+1.5,d*r*.75,mid);}
+  const sh=g.createRadialGradient(x-r*.4,y-r*.4,r*.1,x,y,r*1.15);
+  sh.addColorStop(0,"rgba(255,255,255,.35)");sh.addColorStop(.45,"rgba(255,255,255,0)");sh.addColorStop(1,"rgba(0,0,20,.75)");circle(x,y,r,sh);
+  g.restore();
+  if(type===1)oval(x,y,r*1.65,r*.45,"#e8cf9a",0,Math.PI,6);
+}
+function portal(x,y,r){
+  const t=matchMedia("(prefers-reduced-motion:reduce)").matches?0:performance.now()/1000;
+  const glow=g.createRadialGradient(x,y,0,x,y,r*1.8);
+  glow.addColorStop(0,"rgba(220,255,240,.95)");glow.addColorStop(.25,"rgba(80,235,170,.7)");glow.addColorStop(.55,"rgba(30,150,140,.35)");glow.addColorStop(1,"rgba(30,150,140,0)");
+  circle(x,y,r*1.8,glow);
+  g.save();g.strokeStyle="rgba(110,255,190,.22)";g.lineWidth=1.5;g.setLineDash([4,8]);g.lineDashOffset=t*12;
+  g.beginPath();g.arc(x,y,r*PULL,0,7);g.stroke();g.restore();g.save();g.translate(x,y);g.lineCap="round";
+  const arc=(R,a,len,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(0,0,R,a,a+len);g.stroke();};
+  for(let i=0;i<3;i++){const a=i*2.094;
+    arc(r,t*1.2+a,1.4,"#5dffb0",3.5);arc(r*.68,-t*2+a,1.2,"#7fe9ff",2.5);arc(r*.38,t*3+a,1.3,"#eafff5",2);}
+  for(let i=0;i<8;i++){const p=(t*.5+i/8)%1,a=i*2.4+p*3,R=r*(1.7-1.5*p);circle(R*Math.cos(a),R*Math.sin(a),1+p,"#c9ffe4");}
+  g.restore();}
+// spiral into the portal, shrinking, then a flash
+function enter([x,y,r]){
+  const e=(performance.now()-won.t)/900;
+  if(e<1){const d=Math.hypot(won.x-x,won.y-y)*(1-e),a=Math.atan2(won.y-y,won.x-x)+e*e*9;
+    g.save();g.translate(x+d*Math.cos(a),y+d*Math.sin(a));g.scale(1-e,1-e);g.globalAlpha=1-e*e*.6;rocket(0,0,a+1.6+e*6,false);g.restore();}
+  else if(e<1.6){const f=(e-1)/.6;g.save();g.globalAlpha=1-f;g.strokeStyle="#dffff0";g.lineWidth=6*(1-f)+1;
+    g.beginPath();g.arc(x,y,r*(.3+2.2*f),0,7);g.stroke();circle(x,y,r*.6*(1-f),"#fff");g.restore();}
+}
+function draw(){
+  const L=LEVELS[lv];g.clearRect(0,0,800,500);
+  for(const[x,y]of stars)circle(x,y,1,"#5d6890");
+  L.planets.forEach(([x,y,r],i)=>planet(x,y,r,(lv+i)%4));
+  portal(...L.goal);
+  for(const[x,y]of trail)circle(x,y,1.5,"#ffd166");
+  if(aim){const[vx,vy]=velocity(),p={x:ship.x,y:ship.y,vx,vy,t:0};
+    for(let i=1;i<=72&&!step(p,L,k);i++)if(i%6===0)circle(p.x,p.y,2.5,"#fff");
+    g.strokeStyle="#ffd166";g.lineWidth=3;g.beginPath();g.moveTo(ship.x,ship.y);g.lineTo(ship.x-vx*.25,ship.y-vy*.25);g.stroke();}
+  if(aim){const[vx,vy]=velocity();if(vx||vy)angle=Math.atan2(vy,vx);}
+  else if(state==="fly")angle=Math.atan2(ship.vy,ship.vx);
+  else if(state==="ready")angle=Math.atan2(L.goal[1]-ship.y,L.goal[0]-ship.x);
+  if(state==="win")enter(L.goal);else if(state==="crash")boom(ship.x,ship.y);else rocket(ship.x,ship.y,angle,state==="fly");
+}
+let last=null,acc=0;
+function frame(now){
+  acc+=Math.min((now-(last??now))/1000,.1);last=now;
+  while(acc>=DT){acc-=DT;if(state!=="fly")continue;
+    const r=step(ship,LEVELS[lv],k);
+    if(Math.round(ship.t/DT)%5===0)trail.push([ship.x,ship.y]);
+    if(r){state=r;if(r==="win"){won={t:performance.now(),x:ship.x,y:ship.y};
+      if(lv<LEVELS.length-1)timer=setTimeout(()=>load(lv+1),1600);if(!done.includes(lv))done.push(lv);buttons();
+      $("msg").textContent=done.length===LEVELS.length?"🏆 모든 단계를 깼어요!":`🎉 성공! ${shots}번 만에 도착했어요.`+(lv<LEVELS.length-1?" 다음 단계로 이동해요…":"");}
+      else $("msg").textContent=(r==="crash"?"💥 행성에 충돌!":"🌌 우주 미아가 됐어요.")+" 우주선이 돌아와요.";
+        const why=$("msg").textContent.split(" 우주선")[0];timer=setTimeout(()=>{reset();$("msg").textContent=why+" 바로 다시 쏘세요.";},600);}}
+  draw();requestAnimationFrame(frame);
+}
+function start(d){done=d?.done??[];load(d?.lv??0);requestAnimationFrame(frame);}
+window.claude?.hot?.snapshot(()=>({lv,done}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script></body></html>

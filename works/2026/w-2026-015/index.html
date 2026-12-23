@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나만의 리포좀을 만들어보자!</title>
+<meta name="claude:search" content="리포좀 약물 전달 시스템(DDS)의 설계값을 바꿔 가며 결과를 비교하는 가상실험 페이지입니다. 입자 크기, PEG 밀도, 리간드 밀도, 수용체 발현량을 슬라이더로 조절하면 (용어에 마우스를 올리면 설명이 나옵니다) 혈중 농도 곡선과 종양·정상조직 축적량, 선택성 지표가 즉시 계산됩니다. 수동적 표적화와 능동적 표적화의 성능 차이를 비교하는 고등학교 탐구용 시뮬레이터이며, 사용한 미분방정식과 가정값도 함께 보여 줍니다.">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff; --panel:#f7f7f5; --line:#e3e3df;
+  --text:#191919; --text2:#666666;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#191919; --panel:#232323; --line:#363636;
+  --text:#efefef; --text2:#9c9c9c;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;font-size:15px}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:23px;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:16px;margin:32px 0 10px;letter-spacing:-.01em}
+.sub{color:var(--text2);font-size:14px;margin:0 0 24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.term{position:relative;border-bottom:1px dotted var(--text2);cursor:help;outline:none}
+.term::after{content:"?";display:inline-block;margin-left:3px;font-size:10px;width:13px;height:13px;
+  line-height:13px;text-align:center;border-radius:50%;background:var(--line);color:var(--text2);
+  vertical-align:1px;font-weight:600}
+.term .tipbox{position:absolute;left:0;bottom:calc(100% + 7px);width:250px;z-index:30;
+  background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;
+  padding:9px 11px;font-size:12.5px;line-height:1.55;font-weight:400;
+  box-shadow:0 3px 14px rgba(0,0,0,.13);opacity:0;visibility:hidden;transition:opacity .12s}
+.term:hover .tipbox,.term:focus .tipbox,.term:focus-within .tipbox{opacity:1;visibility:visible}
+@media (max-width:560px){.term .tipbox{width:200px}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+<h1>나만의 리포좀을 만들어보자!</h1>
+<p style="margin:0 0 4px;font-size:15px;color:var(--text2)">— 표적 약물 전달(DDS) 가상실험</p>
+<p class="sub">설계값을 바꾸면 혈중 농도와 조직 축적량이 다시 계산됩니다. 수동적 표적화(크기·PEG)와 능동적 표적화(리간드)의 차이를 비교해 보세요. <b>용어에 마우스를 올리면(휴대폰은 누르면) 설명이 나옵니다.</b></p>
+
+<style>
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.presets button{font:inherit;font-size:13px;padding:7px 13px;border:1px solid var(--line);
+  background:var(--panel);color:var(--text);border-radius:999px;cursor:pointer}
+.presets button:hover{border-color:var(--text2)}
+.presets button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+</style>
+<div class="presets" id="presets">
+  <button data-p="plain">일반 리포좀</button>
+  <button data-p="peg">PEG 리포좀 (수동적)</button>
+  <button data-p="lig">리간드만 (능동적)</button>
+  <button data-p="both">PEG + 리간드</button>
+  <button data-p="tiny">너무 작은 입자</button>
+  <button data-p="big">너무 큰 입자</button>
+</div>
+
+<style>
+.controls{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px 26px}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;margin-bottom:6px}
+.ctl .val{font-variant-numeric:tabular-nums;color:var(--text2);font-size:13px}
+.ctl input[type=range]{width:100%;accent-color:var(--s1)}
+.ctl .hint{font-size:12px;color:var(--text2);margin-top:5px;line-height:1.45}
+</style>
+<div class="controls">
+  <div class="ctl">
+    <label for="size"><span class="term" tabindex="0">입자 크기<span class="tipbox">리포좀 한 개의 지름. nm(나노미터)는 1mm의 100만분의 1입니다. 머리카락 굵기가 약 80,000nm.</span></span> <span class="val"><span id="size-v">100</span> nm</span></label>
+    <input type="range" id="size" min="20" max="400" step="5" value="100">
+    <div class="hint">너무 작으면 신장으로 빠져나가고, 너무 크면 간·비장에 걸립니다.</div>
+  </div>
+  <div class="ctl">
+    <label for="peg"><span class="term" tabindex="0">PEG 밀도<span class="tipbox">PEG는 폴리에틸렌 글리콜이라는 고분자입니다. 리포좀 표면에 붙이면 물 층이 생겨 면역세포가 알아보기 어려워집니다. 이런 리포좀을 스텔스 리포좀이라고 부릅니다.</span></span> <span class="val"><span id="peg-v">0</span> %</span></label>
+    <input type="range" id="peg" min="0" max="100" step="5" value="0">
+    <div class="hint">면역세포의 인식을 줄여 오래 돌게 하지만, 리간드를 가려 세포 흡수를 방해합니다.</div>
+  </div>
+  <div class="ctl">
+    <label for="lig"><span class="term" tabindex="0">리간드 밀도<span class="tipbox">리간드는 특정 수용체에만 달라붙는 물질(주로 항체)입니다. 리포좀 표면에 붙여 표적 세포를 찾아가게 만듭니다. 능동적 표적화의 핵심.</span></span> <span class="val"><span id="lig-v">0</span> %</span></label>
+    <input type="range" id="lig" min="0" max="100" step="5" value="0">
+    <div class="hint">표적 세포의 수용체와 결합해 안으로 들어가게 합니다.</div>
+  </div>
+  <div class="ctl">
+    <label for="recT"><span class="term" tabindex="0">종양 수용체 발현<span class="tipbox">수용체는 세포막에 박혀 있는 단백질로, 맞는 리간드가 오면 결합합니다. 종양 세포에 수용체가 많을수록 리간드가 잘 붙습니다.</span></span> <span class="val"><span id="recT-v">80</span> %</span></label>
+    <input type="range" id="recT" min="0" max="100" step="5" value="80">
+    <div class="hint">표적 세포에 수용체가 얼마나 많은지.</div>
+  </div>
+  <div class="ctl">
+    <label for="recN"><span class="term" tabindex="0">정상조직 수용체 발현<span class="tipbox">정상 세포에도 같은 수용체가 있으면 약이 엉뚱한 곳으로 갑니다. 이 값이 낮을수록 좋은 표적입니다.</span></span> <span class="val"><span id="recN-v">10</span> %</span></label>
+    <input type="range" id="recN" min="0" max="100" step="5" value="10">
+    <div class="hint">정상 세포에도 같은 수용체가 있으면 잘못 찾아갑니다.</div>
+  </div>
+  <div class="ctl">
+    <label for="leak"><span class="term" tabindex="0">약물 누출 속도<span class="tipbox">리포좀이 목적지에 닿기 전에 약이 새어 나오는 정도. 보관 중이나 혈액 속을 이동할 때 일어납니다.</span></span> <span class="val"><span id="leak-v">10</span> %/h</span></label>
+    <input type="range" id="leak" min="0" max="40" step="1" value="10">
+    <div class="hint">도착하기 전에 약이 새어 나가는 정도.</div>
+  </div>
+</div>
+
+<h2>결과 지표</h2>
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tile .k{font-size:12.5px;color:var(--text2);margin-bottom:4px}
+.tile .v{font-size:25px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tile .u{font-size:13px;font-weight:400;color:var(--text2);margin-left:3px}
+.tile .d{font-size:12px;color:var(--text2);margin-top:3px}
+</style>
+<div class="tiles">
+  <div class="tile"><div class="k"><span class="term" tabindex="0">혈중 반감기<span class="tipbox">혈액 속 리포좀이 처음의 절반으로 줄어드는 데 걸리는 시간. 길수록 오래 돌아다닙니다.</span></span></div><div class="v"><span id="m-half">—</span><span class="u">h</span></div><div class="d">리포좀이 절반으로 줄 때까지</div></div>
+  <div class="tile"><div class="k"><span class="term" tabindex="0">종양 누적 노출<span class="tipbox">72시간 동안 종양에 머문 약물량을 모두 더한 값(그래프 아래 넓이, AUC). 클수록 약이 많이 도달했다는 뜻.</span></span></div><div class="v" id="m-auct">—</div><div class="d">클수록 약이 많이 도달</div></div>
+  <div class="tile"><div class="k"><span class="term" tabindex="0">정상조직 누적 노출<span class="tipbox">같은 방식으로 정상조직에서 계산한 값. 작을수록 부작용이 적습니다.</span></span></div><div class="v" id="m-aucn">—</div><div class="d">작을수록 부작용 적음</div></div>
+  <div class="tile"><div class="k"><span class="term" tabindex="0">선택성<span class="tipbox">종양 누적 노출 ÷ 정상조직 누적 노출. 1배면 구별 없이 퍼진다는 뜻이고, 클수록 골라서 전달한다는 뜻입니다.</span></span></div><div class="v" id="m-sel">—</div><div class="d">종양 ÷ 정상조직</div></div>
+</div>
+
+<h2>혈중 리포좀 농도</h2>
+<style>
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 10px 6px;position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.grid{stroke:var(--line);stroke-width:1}
+.axis{stroke:var(--line);stroke-width:1}
+.tick{fill:var(--text2);font-size:11px;font-family:var(--font)}
+.alab{fill:var(--text2);font-size:11.5px;font-family:var(--font)}
+.series{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.legend{display:flex;flex-wrap:wrap;gap:16px;padding:8px 8px 4px;font-size:13px;color:var(--text2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:2.5px;border-radius:2px;display:inline-block}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);
+  border-radius:8px;padding:7px 10px;font-size:12.5px;line-height:1.5;opacity:0;transition:opacity .1s;
+  box-shadow:0 2px 10px rgba(0,0,0,.08);white-space:nowrap}
+.cross{stroke:var(--text2);stroke-width:1;stroke-dasharray:3 3;opacity:0}
+</style>
+<div class="chart" id="c1box">
+  <svg id="c1" viewBox="0 0 680 260" role="img" aria-label="시간에 따른 혈중 리포좀 농도"></svg>
+  <div class="tip" id="t1"></div>
+</div>
+<div class="legend" id="leg1"></div>
+
+<h2>조직별 약물 축적량</h2>
+<div class="chart" id="c2box">
+  <svg id="c2" viewBox="0 0 680 260" role="img" aria-label="시간에 따른 종양과 정상조직의 약물 축적량"></svg>
+  <div class="tip" id="t2"></div>
+</div>
+<div class="legend" id="leg2"></div>
+
+<style>
+.snapbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.snapbar button{font:inherit;font-size:13px;padding:7px 13px;border:1px solid var(--line);
+  background:var(--panel);color:var(--text);border-radius:8px;cursor:pointer}
+.snapbar button:hover{border-color:var(--text2)}
+.snapbar .note{font-size:12.5px;color:var(--text2)}
+</style>
+<div class="snapbar">
+  <button id="save">현재 설정을 비교군으로 저장</button>
+  <button id="clear">비교군 지우기</button>
+  <span class="note" id="snapnote">비교군 없음</span>
+</div>
+
+<h2>데이터 표</h2>
+<style>
+details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:4px;background:var(--panel)}
+summary{cursor:pointer;font-size:14px}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--text2);font-weight:500}
+</style>
+<details>
+  <summary>숫자로 보기 (6시간 간격)</summary>
+  <table id="tbl"><thead><tr><th>시간 (h)</th><th>혈중</th><th>종양</th><th>정상조직</th></tr></thead><tbody></tbody></table>
+</details>
+
+<h2>이 프로그램이 쓰는 모델</h2>
+<style>
+.model{border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:14px}
+.model code{background:var(--panel);padding:2px 6px;border-radius:5px;font-size:13px}
+.model ul{margin:8px 0 0;padding-left:18px}
+.model li{margin-bottom:6px}
+.warn{border-left:3px solid var(--s2);padding:10px 14px;margin-top:14px;background:var(--panel);
+  border-radius:0 8px 8px 0;font-size:13.5px;color:var(--text2)}
+</style>
+<div class="model">
+  <p style="margin:0 0 10px">몸을 <b>혈액 · 종양 · 정상조직</b> 세 칸으로 나누고, 약이 칸 사이를 옮겨 다니는 속도를 식으로 쓴 뒤 0.02시간씩 반복 계산합니다.</p>
+  <ul>
+    <li><code>dB/dt = −(k제거 + kEPR + k정상) · B</code> — 혈액 속 리포좀</li>
+    <li><code>dT/dt = k유입T · B − k유출T · T</code> — 종양에 쌓인 약</li>
+    <li><code>dN/dt = k유입N · B − k유출N · N</code> — 정상조직에 쌓인 약</li>
+  </ul>
+  <p style="margin:12px 0 6px"><b>설계값이 속도에 반영되는 방식</b></p>
+  <ul>
+    <li><b>크기</b> — 50nm보다 작으면 신장 배설이, 100nm보다 크면 간·비장 포착이 늘어 <code>k제거</code>가 커집니다. <span class="term" tabindex="0">EPR 효과<span class="tipbox">종양 혈관은 벽에 틈이 넓어서, 알맞은 크기의 입자가 그 틈으로 새어 나와 쌓입니다. 이를 EPR 효과라 하고, 수동적 표적화의 원리입니다.</span></span>에 의한 유출(<code>kEPR</code>)은 100nm 부근에서 가장 큽니다.</li>
+    <li><b>PEG</b> — <code>k제거</code>를 최대 97%까지 줄이지만, 리간드를 가려 결합 효과를 최대 40% 깎습니다(PEG 딜레마).</li>
+    <li><b>리간드</b> — 수용체와 결합해 세포 안으로 들어가므로 유입(<code>k유입</code>)은 커지고 다시 빠져나가는 양(<code>k유출</code>)은 줄어듭니다. 수용체가 많은 종양에서 효과가 크고, 정상조직에서는 발현량만큼만 작용합니다. 대신 면역세포에 더 잘 띄어 <code>k제거</code>가 조금 커집니다.</li>
+    <li><b>누출</b> — 도착하기 전에 새는 약의 비율만큼 종양·정상조직 축적량이 줄어듭니다.</li>
+  </ul>
+  <div class="warn"><b>주의</b> — 각 계수는 논문에 보고된 경향(크기 100nm 부근 유리, PEG가 반감기를 늘림, 리간드가 내재화를 돕고 면역 인식을 높임)을 반영해 정한 <b>가정값</b>입니다. 실제 측정값이 아니므로, 결과는 설계값 사이의 <b>상대적 비교</b>로만 해석해야 합니다. 보고서에 쓸 때는 이 한계를 반드시 함께 밝히세요.</div>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const IDS = ['size','peg','lig','recT','recN','leak'];
+  const T_END = 72, DT = 0.02, N = Math.round(T_END/DT);
+
+  // ---------- 모델 ----------
+  function simulate(p){
+    const d = p.size, peg = p.peg/100, lig = p.lig/100;
+    const recT = p.recT/100, recN = p.recN/100, leak = p.leak/100;
+
+    const fsize = 1 + 2*Math.max(0,(50-d)/50) + 1.5*Math.max(0,(d-100)/150);
+    const ligEx = lig*(1-0.4*peg);                 // PEG에 가려지고 남은 리간드
+    const kClear = 0.5*fsize*(1-0.97*peg)*(1+0.6*ligEx);
+    const kEpr   = 0.02*Math.exp(-Math.pow((d-100)/90,2));
+    const kNorm  = 0.008*(1+1.2*ligEx*recN);
+    const intT = ligEx*recT, intN = ligEx*recN;    // 세포 안으로 들어간 정도
+    const kInT = kEpr*(1+2*intT),  kInN = kNorm*(1+2*intN);
+    const kOutT = 1.2*(1-0.95*intT) + leak;
+    const kOutN = 1.2*(1-0.95*intN) + leak;
+
+    const B=new Float64Array(N+1), T=new Float64Array(N+1), Nt=new Float64Array(N+1);
+    B[0]=100;
+    for(let i=0;i<N;i++){
+      B[i+1] = B[i] + (-(kClear+kEpr+kNorm)*B[i])*DT;
+      T[i+1] = T[i] + ( kInT*B[i] - kOutT*T[i])*DT;
+      Nt[i+1]= Nt[i]+ ( kInN*B[i] - kOutN*Nt[i])*DT;
+    }
+    let half=T_END; for(let i=0;i<=N;i++){ if(B[i]<=50){ half=i*DT; break; } }
+    let aucT=0, aucN=0; for(let i=0;i<=N;i++){ aucT+=T[i]*DT; aucN+=Nt[i]*DT; }
+    return {B,T,N:Nt,half,aucT,aucN,sel:aucN>0.0001?aucT/aucN:0};
+  }
+
+  // ---------- 차트 ----------
+  const W=680,H=260,M={l:48,r:14,t:12,b:34};
+  const PW=W-M.l-M.r, PH=H-M.t-M.b;
+  function niceMax(v){ if(v<=0) return 1; const e=Math.pow(10,Math.floor(Math.log10(v))); const n=v/e;
+    return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*e; }
+
+  function draw(svgId, legId, series, yLabel){
+    const svg=$(svgId); const ymax=niceMax(Math.max(...series.map(s=>Math.max(...s.data)))*1.08);
+    const X=t=>M.l+(t/T_END)*PW, Y=v=>M.t+PH-(v/ymax)*PH;
+    let s='';
+    for(let i=0;i<=4;i++){ const v=ymax*i/4, y=Y(v);
+      s+=`<line class="grid" x1="${M.l}" y1="${y}" x2="${W-M.r}" y2="${y}"/>`;
+      s+=`<text class="tick" x="${M.l-8}" y="${y+4}" text-anchor="end">${fmt(v)}</text>`; }
+    for(let t=0;t<=T_END;t+=12){ s+=`<text class="tick" x="${X(t)}" y="${H-M.b+18}" text-anchor="middle">${t}</text>`; }
+    s+=`<line class="axis" x1="${M.l}" y1="${M.t+PH}" x2="${W-M.r}" y2="${M.t+PH}"/>`;
+    s+=`<text class="alab" x="${W-M.r}" y="${H-4}" text-anchor="end">시간 (h)</text>`;
+    s+=`<text class="alab" x="${M.l-40}" y="${M.t-1}">${yLabel}</text>`;
+    series.forEach(se=>{
+      let dstr='', step=Math.max(1,Math.round(N/340));
+      for(let i=0;i<=N;i+=step){ dstr+=(i?'L':'M')+X(i*DT).toFixed(1)+' '+Y(se.data[i]).toFixed(1)+' '; }
+      s+=`<path class="series" d="${dstr}" stroke="${se.color}" ${se.dash?'stroke-dasharray="5 4"':''}/>`;
+    });
+    s+=`<line class="cross" id="${svgId}-cx" y1="${M.t}" y2="${M.t+PH}"/>`;
+    s+=`<rect x="${M.l}" y="${M.t}" width="${PW}" height="${PH}" fill="transparent" id="${svgId}-hit"/>`;
+    svg.innerHTML=s;
+    $(legId).innerHTML=series.map(se=>`<span><i style="background:${se.color}${se.dash?';opacity:.75':''}"></i>${se.name}</span>`).join('');
+    hover(svgId, series, X);
+  }
+
+  function hover(svgId, series, X){
+    const svg=$(svgId), hit=$(svgId+'-hit'), cx=$(svgId+'-cx');
+    const box=$(svgId==='c1'?'c1box':'c2box'), tip=$(svgId==='c1'?'t1':'t2');
+    function move(e){
+      const r=svg.getBoundingClientRect(), px=(e.clientX-r.left)/r.width*W;
+      let t=(px-M.l)/PW*T_END; t=Math.max(0,Math.min(T_END,t));
+      const i=Math.round(t/DT);
+      cx.setAttribute('x1',X(t)); cx.setAttribute('x2',X(t)); cx.style.opacity=1;
+      tip.innerHTML=`<b>${t.toFixed(1)} h</b><br>`+series.map(se=>
+        `<span style="color:${se.color}">■</span> ${se.name}: ${fmt(se.data[i])}`).join('<br>');
+      tip.style.opacity=1;
+      const bx=box.getBoundingClientRect(); let L=e.clientX-bx.left+14;
+      if(L+tip.offsetWidth>bx.width-6) L=e.clientX-bx.left-tip.offsetWidth-14;
+      tip.style.left=L+'px'; tip.style.top=Math.max(6,e.clientY-bx.top-10)+'px';
+    }
+    hit.onpointermove=move; hit.onpointerenter=move;
+    hit.onpointerleave=()=>{ cx.style.opacity=0; tip.style.opacity=0; };
+  }
+  const fmt=v=> v>=100?v.toFixed(0): v>=10?v.toFixed(1): v>=1?v.toFixed(2): v.toFixed(3);
+
+  // ---------- 상태 ----------
+  let snaps=[];
+  const C=['var(--s1)','var(--s2)','var(--s3)'];
+  function params(){ const o={}; IDS.forEach(k=>o[k]=+$(k).value); return o; }
+  function label(p){ return `${p.size}nm · PEG ${p.peg}% · 리간드 ${p.lig}%`; }
+
+  function render(){
+    const p=params(); IDS.forEach(k=>$(k+'-v').textContent=$(k).value);
+    const r=simulate(p);
+    $('m-half').textContent=r.half>=T_END?'72+':r.half.toFixed(1);
+    $('m-auct').textContent=Math.round(r.aucT);
+    $('m-aucn').textContent=Math.round(r.aucN);
+    $('m-sel').textContent=r.sel.toFixed(1)+'배';
+
+    const s1=[{name:'현재 설정',data:r.B,color:C[0]}];
+    const s2=[{name:'종양',data:r.T,color:C[0]},{name:'정상조직',data:r.N,color:C[1]}];
+    snaps.forEach((sn,i)=>{
+      s1.push({name:sn.label,data:sn.r.B,color:C[i+1],dash:true});
+      s2.push({name:sn.label+' (종양)',data:sn.r.T,color:C[i+2>2?2:i+2],dash:true});
+    });
+    draw('c1','leg1',s1,'혈중 농도');
+    draw('c2','leg2',s2,'조직 축적량');
+
+    const tb=$('tbl').querySelector('tbody'); let rows='';
+    for(let t=0;t<=T_END;t+=6){ const i=Math.round(t/DT);
+      rows+=`<tr><td>${t}</td><td>${fmt(r.B[i])}</td><td>${fmt(r.T[i])}</td><td>${fmt(r.N[i])}</td></tr>`; }
+    tb.innerHTML=rows;
+    $('snapnote').textContent = snaps.length? '비교군 '+snaps.length+'개' : '비교군 없음';
+    window.claude?.hot?.snapshot(()=>({p:params(),snaps:snaps.map(s=>s.p)}));
+  }
+
+  const PRESETS={
+    plain:{size:100,peg:0,lig:0,recT:80,recN:10,leak:10},
+    peg:  {size:100,peg:90,lig:0,recT:80,recN:10,leak:10},
+    lig:  {size:100,peg:0,lig:90,recT:80,recN:10,leak:10},
+    both: {size:100,peg:90,lig:90,recT:80,recN:10,leak:10},
+    tiny: {size:25, peg:90,lig:90,recT:80,recN:10,leak:10},
+    big:  {size:300,peg:90,lig:90,recT:80,recN:10,leak:10}
+  };
+  function setP(o){ IDS.forEach(k=>$(k).value=o[k]); render(); }
+
+  $('presets').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    [...$('presets').children].forEach(x=>x.setAttribute('aria-pressed', x===b));
+    setP(PRESETS[b.dataset.p]);
+  });
+  IDS.forEach(k=>$(k).addEventListener('input',()=>{
+    [...$('presets').children].forEach(x=>x.setAttribute('aria-pressed',false)); render();
+  }));
+  $('save').onclick=()=>{ const p=params(); if(snaps.length>=2) snaps.shift();
+    snaps.push({p,label:label(p),r:simulate(p)}); render(); };
+  $('clear').onclick=()=>{ snaps=[]; render(); };
+
+  function start(d){
+    if(d&&d.p){ IDS.forEach(k=>$(k).value=d.p[k]);
+      snaps=(d.snaps||[]).map(p=>({p,label:label(p),r:simulate(p)})); }
+    render();
+  }
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start({});
+})();
+</script>
+
+</div>
+</body>
+</html>

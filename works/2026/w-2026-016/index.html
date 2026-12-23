@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>통합과학 가상실험실</title>
+<style>
+  /* 기본 배경 및 글꼴 설정 (단순하고 투박한 스타일) */
+  body {
+    background-color: #eaeaea;
+    font-family: "맑은 고딕", Gulim, sans-serif;
+    margin: 0;
+    padding: 15px;
+    color: #000000;
+  }
+
+  /* 전체를 감싸는 흰색 네모 박스 */
+  .container {
+    max-width: 820px;
+    width: 100%;
+    margin: 0 auto;
+    background-color: #ffffff;
+    border: 2px solid #333333;
+    padding: 15px;
+    box-sizing: border-box;
+  }
+
+  h1 {
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 5px;
+    font-size: 24px;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #555555;
+    font-size: 13px;
+    margin-bottom: 15px;
+  }
+
+  /* 과목 선택 탭 메뉴 */
+  .menu {
+    text-align: center;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #cccccc;
+    padding-bottom: 10px;
+  }
+
+  .menu button {
+    padding: 8px 12px;
+    margin: 3px;
+    font-size: 14px;
+    font-family: "맑은 고딕", Gulim, sans-serif;
+    cursor: pointer;
+    border: 1px solid #555555;
+    background-color: #f5f5f5;
+    color: #000000;
+  }
+
+  .menu button.active {
+    background-color: #4a90e2;
+    color: #ffffff;
+    font-weight: bold;
+  }
+
+  /* 캔버스와 조작 패널 배치 (화면이 좁아지면 자동으로 아래로 내려감) */
+  .lab-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: flex-start;
+  }
+
+  .canvas-box {
+    flex: 1 1 500px;
+    max-width: 500px;
+    width: 100%;
+  }
+
+  /* 검은 테두리 캔버스 (반응형 크기 조절) */
+  canvas {
+    border: 2px solid #000000;
+    background-color: #ffffff;
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    height: auto;
+    box-sizing: border-box;
+  }
+
+  /* 오른쪽 조작 패널 */
+  .control-box {
+    flex: 1 1 250px;
+    border: 1px solid #999999;
+    background-color: #f9f9f9;
+    padding: 10px;
+    font-size: 13px;
+    box-sizing: border-box;
+  }
+
+  .control-box h3 {
+    margin-top: 0;
+    font-size: 15px;
+    border-bottom: 1px solid #cccccc;
+    padding-bottom: 5px;
+  }
+
+  .slider-group {
+    margin-bottom: 12px;
+  }
+
+  .slider-group input[type="range"] {
+    width: 100%;
+  }
+
+  .slider-group select {
+    width: 100%;
+    padding: 4px;
+    margin-top: 4px;
+    font-family: "맑은 고딕", Gulim, sans-serif;
+  }
+
+  .btn-row {
+    margin-top: 10px;
+  }
+
+  .btn-row button {
+    padding: 6px 10px;
+    margin-right: 4px;
+    margin-bottom: 5px;
+    font-family: "맑은 고딕", Gulim, sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid #666666;
+    background-color: #efefef;
+  }
+
+  /* 현재 관찰 결과 표시 파란 박스 */
+  .result-box {
+    margin-top: 10px;
+    padding: 8px;
+    background-color: #eef6ff;
+    border: 1px solid #88bbee;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* 교과서 원리 노란 점선 박스 */
+  .info-box {
+    margin-top: 15px;
+    padding: 10px;
+    background-color: #ffffe0;
+    border: 1px dashed #999900;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* 확인 퀴즈 연한 초록 박스 */
+  .quiz-box {
+    margin-top: 12px;
+    padding: 10px;
+    background-color: #f0fff0;
+    border: 1px solid #66aa66;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .quiz-box button {
+    margin-top: 6px;
+    margin-right: 5px;
+    padding: 5px 9px;
+    font-family: "맑은 고딕", Gulim, sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid #666666;
+    background-color: #f5f5f5;
+  }
+
+  .quiz-item {
+    border-top: 1px dashed #99cc99;
+    padding-top: 8px;
+    margin-top: 8px;
+  }
+
+  /* 실험 기록장 기본 표 */
+  .log-box {
+    margin-top: 15px;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-top: 6px;
+  }
+
+  th, td {
+    border: 1px solid #666666;
+    padding: 6px;
+    text-align: center;
+  }
+
+  th {
+    background-color: #dddddd;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>통합과학 가상실험실</h1>
+  <div class="subtitle">과학탐구 학술제 출품작</div>
+
+  <!-- 4개 과목 선택 메뉴 -->
+  <div class="menu">
+    <button id="tab-phys" class="active" onclick="changeTab('phys')">1. 물리 (자유낙하 vs 수평발사)</button>
+    <button id="tab-chem" onclick="changeTab('chem')">2. 화학 (산염기 중화반응)</button>
+    <button id="tab-bio" onclick="changeTab('bio')">3. 생명 (적혈구 삼투현상)</button>
+    <button id="tab-earth" onclick="changeTab('earth')">4. 지구 (온실효과와 빙하)</button>
+  </div>
+
+  <!-- 실험 캔버스 + 조작 패널 -->
+  <div class="lab-area">
+    <div class="canvas-box">
+      <canvas id="myCanvas" width="500" height="340"></canvas>
+    </div>
+
+    <div class="control-box">
+      <h3 id="panelTitle">1. 물리: 자유낙하 vs 수평발사</h3>
+      <div id="controls"></div>
+      <div class="result-box" id="resultText">관찰 결과가 여기에 표시됩니다.</div>
+      <div class="btn-row">
+        <button onclick="saveLog()">[실험 결과 기록하기]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 교과서 원리 설명 -->
+  <div class="info-box" id="infoText"></div>
+
+  <!-- 과목별 2지선다 확인 퀴즈 -->
+  <div class="quiz-box" id="quizArea"></div>
+
+  <!-- 나의 실험 기록장 -->
+  <div class="log-box">
+    <b>[나의 실험 기록장]</b>
+    <button onclick="clearLog()" style="font-size:12px; margin-left:8px; padding:3px 7px; cursor:pointer;">기록 지우기</button>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:45px;">번호</th>
+          <th style="width:65px;">과목</th>
+          <th>내가 바꾼 조건</th>
+          <th>관찰 결과</th>
+        </tr>
+      </thead>
+      <tbody id="logBody">
+        <tr>
+          <td colspan="4">아직 기록이 없습니다. 실험 후 [실험 결과 기록하기]를 눌러보세요.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+// 캔버스와 그리기 도구 준비
+var canvas = document.getElementById("myCanvas");
+var ctx = canvas.getContext("2d");
+
+// 현재 선택된 과목 탭 및 기록 리스트
+var currentTab = "phys";
+var logList = [];
+var animTick = 0;
+
+// ==========================================
+// 1. 물리 실험 변수 (자유낙하 vs 수평발사)
+// ==========================================
+var pSpeed = 12;      // 파란 공 수평 속도 (m/s)
+var pGravity = 9.8;   // 중력 가속도 (m/s^2)
+var pRunning = false; // 떨어지는 중인지 여부
+var pLanded = false;  // 바닥에 닿았는지 여부
+var pTime = 0;        // 경과 시간 (초)
+var pShowDots = true; // 0.3초마다 잔상 점 찍기
+var pDotsRed = [];    // 빨간 공 잔상 좌표
+var pDotsBlue = [];   // 파란 공 잔상 좌표
+var pHeight = 60;     // 절벽 높이 (60m)
+
+// ==========================================
+// 2. 화학 실험 변수 (산염기 중화반응)
+// ==========================================
+var cAcid = 5;          // 묽은 염산(HCl) 방울 수 (0~10)
+var cBase = 5;          // 수산화나트륨(NaOH) 방울 수 (0~10)
+var cShowIons = true;   // 비커 속 이온 보기
+var cIndicator = "btb"; // 지시약 종류 (btb: BTB, pp: 페놀프탈레인, mo: 메틸오렌지)
+
+// ==========================================
+// 3. 생명 실험 변수 (적혈구 삼투현상)
+// ==========================================
+var bSalt = 0.9;      // 소금물 농도 (0.0~2.0%)
+var bShowArrow = true;// 물 이동 화살표 보기
+
+// ==========================================
+// 4. 지구 실험 변수 (온실효과와 빙하)
+// ==========================================
+var eCO2 = 30;        // 이산화탄소 양 (0~100단계)
+var eShowRays = true; // 열 반사(온실효과) 보기
+
+// ==========================================
+// 5. 과목별 확인 퀴즈 데이터 (과목당 3문제, 총 12문제)
+// ==========================================
+var quizData = {
+  phys: [
+    {
+      q: "Q1. 파란 공을 수평으로 아주 세게 던지면 빨간 공(자유낙하)보다 땅에 늦게 떨어질까?",
+      opts: [
+        { text: "1) 네, 멀리 날아가니까 늦게 떨어진다", ok: false, msg: "수평 속도가 빨라도 아래로 떨어지는 중력은 똑같아서 동시에 떨어져요!" },
+        { text: "2) 아니요, 땅에 동시에 떨어진다", ok: true, msg: "정답! 수평 운동과 연직(아래) 운동은 서로 영향을 주지 않아서 동시에 도착합니다." }
+      ]
+    },
+    {
+      q: "Q2. 수평으로 던진 파란 공이 날아가는 동안, 가로(수평) 방향 속도는 어떻게 변할까? (공기저항 무시)",
+      opts: [
+        { text: "1) 계속 일정하다", ok: true, msg: "정답! 수평 방향으로는 작용하는 힘이 없어서 등속 직선 운동을 합니다." },
+        { text: "2) 점점 빨라진다", ok: false, msg: "아래(연직) 방향 속도만 중력 때문에 빨라지고, 수평 속도는 일정해요!" },
+        { text: "3) 점점 느려진다", ok: false, msg: "공기저항이 없다면 수평 속도는 줄어들지 않고 계속 일정합니다." }
+      ]
+    },
+    {
+      q: "Q3. 같은 높이에서 공을 떨어뜨릴 때, 지구보다 중력이 약한 달(1.6 m/s²)에서는 바닥에 닿는 시간이 어떻게 될까?",
+      opts: [
+        { text: "1) 더 빨리 떨어진다", ok: false, msg: "중력이 약해서 아래로 당기는 힘이 작으므로 더 천천히 떨어져요!" },
+        { text: "2) 더 천천히 떨어진다", ok: true, msg: "정답! 달은 중력이 지구의 약 1/6이라서 떨어지는 데 시간이 더 오래 걸립니다." },
+        { text: "3) 지구와 똑같다", ok: false, msg: "중력 가속도가 다르면 낙하 시간도 달라집니다. 달로 바꿔서 실험해 보세요!" }
+      ]
+    }
+  ],
+  chem: [
+    {
+      q: "Q1. 염산 5방울과 수산화나트륨 5방울을 섞었을 때, BTB 용액 색깔과 온도는?",
+      opts: [
+        { text: "1) 초록색, 온도가 가장 높다", ok: true, msg: "정답! 산과 염기가 딱 맞게 중화되어 초록색이 되고 중화열 때문에 온도가 가장 높습니다." },
+        { text: "2) 파란색, 온도가 가장 낮다", ok: false, msg: "아쉬워요! 5방울씩 똑같이 섞이면 중성이 되어 초록색이 됩니다." }
+      ]
+    },
+    {
+      q: "Q2. 염산 8방울과 수산화나트륨 2방울을 섞으면 비커 속에 남는 알짜 이온과 BTB 색깔은?",
+      opts: [
+        { text: "1) H+ 이온, 노란색(산성)", ok: true, msg: "정답! 산이 더 많아서 H+ 이온이 6개 남고, 용액은 산성(노란색)이 됩니다." },
+        { text: "2) OH- 이온, 파란색(염기성)", ok: false, msg: "염산(산)이 수산화나트륨(염기)보다 더 많이 들어갔어요!" },
+        { text: "3) 남는 이온 없음, 초록색(중성)", ok: false, msg: "개수가 서로 다르기 때문에 중화가 다 되지 않고 산이 남습니다." }
+      ]
+    },
+    {
+      q: "Q3. 산(H+)과 염기(OH-)가 만나 중화 반응이 일어날 때 새로 만들어지는 물질은?",
+      opts: [
+        { text: "1) 소금", ok: false, msg: "H+와 OH-가 직접 결합해 만들어지는 것은 물이에요!" },
+        { text: "2) 물(H₂O)", ok: true, msg: "정답! H+와 OH-가 1:1로 결합해 물(H₂O)이 만들어지고 중화열이 발생합니다." },
+        { text: "3) 이산화탄소", ok: false, msg: "중화 반응의 핵심 생성물은 물(H₂O)입니다." }
+      ]
+    }
+  ],
+  bio: [
+    {
+      q: "Q1. 병원에서 링거(생리식염수) 농도를 약 0.9%로 맞추는 이유는?",
+      opts: [
+        { text: "1) 적당히 짭짤해야 맛있어서", ok: false, msg: "맛 때문이 아니라 적혈구 농도와 맞춰야 하기 때문이에요!" },
+        { text: "2) 적혈구가 터지거나 쪼그라들지 않게 하려고", ok: true, msg: "정답! 적혈구 내부 농도(0.9%)와 같아야 적혈구가 터지거나 쪼그라들지 않습니다." }
+      ]
+    },
+    {
+      q: "Q2. 적혈구를 1.8%의 짠 소금물(고장액)에 넣으면 물은 어느 방향으로 이동할까?",
+      opts: [
+        { text: "1) 밖에서 적혈구 안으로 들어온다", ok: false, msg: "삼투 현상은 물이 농도가 낮은 곳에서 높은 곳으로 이동해요!" },
+        { text: "2) 적혈구 안에서 밖으로 빠져나간다", ok: true, msg: "정답! 바깥 소금물 농도가 더 높아서 적혈구 속 물이 빠져나가 쪼그라듭니다." },
+        { text: "3) 전혀 이동하지 않는다", ok: false, msg: "농도 차이가 나면 세포막을 통해 물이 이동합니다." }
+      ]
+    },
+    {
+      q: "Q3. 적혈구를 0.1% 맹물(저장액)에 넣었을 때 물이 너무 많이 들어와 터지는 현상을 무엇이라 할까?",
+      opts: [
+        { text: "1) 용혈 현상", ok: true, msg: "정답! 동물 세포인 적혈구는 세포벽이 없어서 물이 과하게 들어오면 터지는 용혈이 일어납니다." },
+        { text: "2) 원형질 분리", ok: false, msg: "원형질 분리는 식물 세포를 고장액에 넣었을 때 세포막이 세포벽에서 떨어지는 현상이에요!" },
+        { text: "3) 확산 정지", ok: false, msg: "적혈구가 터지는 현상은 '용혈 현상'이라고 합니다." }
+      ]
+    }
+  ],
+  earth: [
+    {
+      q: "Q1. 대기 중 이산화탄소(CO₂)가 많아지면 어떤 일이 벌어질까?",
+      opts: [
+        { text: "1) 열이 빠져나가지 못해 기온이 오르고 빙하가 녹는다", ok: true, msg: "정답! 온실효과가 강해져 지구 평균 기온이 올라가고 극지방 빙하가 녹습니다." },
+        { text: "2) 햇빛이 완전히 차단되어 빙하기가 온다", ok: false, msg: "반대예요! 이산화탄소는 열을 가두는 온실가스라서 지구가 더워집니다." }
+      ]
+    },
+    {
+      q: "Q2. 만약 대기 중에 이산화탄소 같은 온실가스가 거의 없다면(0단계) 지구는 어떻게 될까?",
+      opts: [
+        { text: "1) 지금보다 훨씬 따뜻해진다", ok: false, msg: "온실가스가 없으면 지구에서 나온 열이 우주로 다 빠져나가 버려요!" },
+        { text: "2) 열이 우주로 빠져나가 아주 추운 빙하기가 된다", ok: true, msg: "정답! 적당한 온실효과가 없으면 지구는 영하의 추운 행성이 됩니다." },
+        { text: "3) 아무 변화가 없다", ok: false, msg: "슬라이더를 0단계로 내려보면 기온이 영하로 뚝 떨어지는 걸 볼 수 있어요!" }
+      ]
+    },
+    {
+      q: "Q3. 지구온난화로 북극과 대륙의 빙하가 많이 녹으면 바다의 해수면 높이는 어떻게 변할까?",
+      opts: [
+        { text: "1) 해수면이 높아진다", ok: true, msg: "정답! 빙하가 녹은 물이 바다로 흘러들고 바닷물이 열팽창하여 해수면이 상승합니다." },
+        { text: "2) 해수면이 낮아진다", ok: false, msg: "얼음이 녹아 물이 늘어나므로 해수면은 오히려 높아집니다." },
+        { text: "3) 변화가 없다", ok: false, msg: "빙하 융해와 해수 열팽창 때문에 해수면이 올라갑니다." }
+      ]
+    }
+  ]
+};
+
+// 과목별 맞힌 문제 기록 (중복 점수 방지용)
+var quizCorrect = {
+  phys: [false, false, false],
+  chem: [false, false, false],
+  bio: [false, false, false],
+  earth: [false, false, false]
+};
+
+// 탭 전환 함수
+function changeTab(tab) {
+  currentTab = tab;
+
+  // 모든 탭 버튼 초기화 후 현재 탭만 강조
+  document.getElementById("tab-phys").className = "";
+  document.getElementById("tab-chem").className = "";
+  document.getElementById("tab-bio").className = "";
+  document.getElementById("tab-earth").className = "";
+  document.getElementById("tab-" + tab).className = "active";
+
+  makeControls();
+  makeInfoAndQuiz();
+}
+
+// 과목별 조작 패널 HTML 생성
+function makeControls() {
+  var box = document.getElementById("controls");
+  var title = document.getElementById("panelTitle");
+
+  if (currentTab == "phys") {
+    title.innerText = "1. 물리: 자유낙하 vs 수평발사";
+    box.innerHTML =
+      '<div class="slider-group">' +
+        '파란 공 수평 속도: <b id="v_pspeed">' + pSpeed + '</b> m/s<br>' +
+        '<input type="range" min="2" max="25" value="' + pSpeed + '" oninput="pSpeed=Number(this.value); document.getElementById(\'v_pspeed\').innerText=pSpeed; resetPhys();">' +
+      '</div>' +
+      '<div class="slider-group">' +
+        '행성 중력 선택:<br>' +
+        '<select onchange="pGravity=Number(this.value); resetPhys();">' +
+          '<option value="9.8" ' + (pGravity == 9.8 ? 'selected' : '') + '>지구 (9.8 m/s²)</option>' +
+          '<option value="1.6" ' + (pGravity == 1.6 ? 'selected' : '') + '>달 (1.6 m/s²)</option>' +
+          '<option value="24.8" ' + (pGravity == 24.8 ? 'selected' : '') + '>목성 (24.8 m/s²)</option>' +
+        '</select>' +
+      '</div>' +
+      '<div class="slider-group">' +
+        '<label><input type="checkbox" ' + (pShowDots ? 'checked' : '') + ' onchange="pShowDots=this.checked;"> 0.3초마다 잔상 점 찍기</label>' +
+      '</div>' +
+      '<div class="btn-row">' +
+        '<button onclick="startPhys()">떨어뜨리기(시작)</button>' +
+        '<button onclick="resetPhys()">처음으로</button>' +
+      '</div>';
+    resetPhys();
+  }
+  else if (currentTab == "chem") {
+    title.innerText = "2. 화학: 산염기 중화반응";
+    box.innerHTML =
+      '<div class="slider-group">' +
+        '지시약 선택:<br>' +
+        '<select onchange="cIndicator=this.value;">' +
+          '<option value="btb" ' + (cIndicator == "btb" ? 'selected' : '') + '>BTB 용액 (노-초-파)</option>' +
+          '<option value="pp" ' + (cIndicator == "pp" ? 'selected' : '') + '>페놀프탈레인 (무-무-붉)</option>' +
+          '<option value="mo" ' + (cIndicator == "mo" ? 'selected' : '') + '>메틸오렌지 (빨-주-노)</option>' +
+        '</select>' +
+      '</div>' +
+      '<div class="slider-group">' +
+        '묽은 염산(HCl) 양: <b id="v_acid">' + cAcid + '</b> 방울<br>' +
+        '<input type="range" min="0" max="10" value="' + cAcid + '" oninput="cAcid=Number(this.value); document.getElementById(\'v_acid\').innerText=cAcid;">' +
+      '</div>' +
+      '<div class="slider-group">' +
+        '수산화나트륨(NaOH) 양: <b id="v_base">' + cBase + '</b> 방울<br>' +
+        '<input type="range" min="0" max="10" value="' + cBase + '" oninput="cBase=Number(this.value); document.getElementById(\'v_base\').innerText=cBase;">' +
+      '</div>' +
+      '<div class="slider-group">' +
+        '<label><input type="checkbox" ' + (cShowIons ? 'checked' : '') + ' onchange="cShowIons=this.checked;"> 비커 속 이온(H+, OH-) 보기</label>' +
+      '</div>' +
+      '<div class="btn-row">' +
+        '<button onclick="cAcid=8; cBase=2; makeControls();">산성 예시</button>' +
+        '<button onclick="cAcid=5; cBase=5; makeControls();">중화점 예시</button>' +
+        '<button onclick="cAcid=2; cBase=8; makeControls();">염기성 예시</button>' +
+      '</div>';
+  }
+  else if (currentTab == "bio") {
+    title.innerText = "3. 생명: 적혈구 삼투현상";
+    box.innerHTML =
+      '<div class="slider-group">' +
+        '소금물 농도: <b id="v_salt">' + bSalt.toFixed(1) + '</b> %<br>' +
+        '<input type="range" min="0" max="2.0" step="0.1" value="' + bSalt + '" oninput="bSalt=Number(this.value); document.getElementById(\'v_salt\').innerText=bSalt.toFixed(1);">' +
+      '</div>' +
+      '<div class="slider-group">' +
+        '<label><input type="checkbox" ' + (bShowArrow ? 'checked' : '') + ' onchange="bShowArrow=this.checked;"> 물 이동 화살표 보기</label>' +
+      '</div>' +
+      '<div class="btn-row">' +
+        '<button onclick="bSalt=0.1; makeControls();">맹물(0.1%)</button>' +
+        '<button onclick="bSalt=0.9; makeControls();">생리식염수(0.9%)</button>' +
+        '<button onclick="bSalt=1.8; makeControls();">짠물(1.8%)</button>' +
+      '</div>';
+  }
+  else if (currentTab == "earth") {
+    title.innerText = "4. 지구: 온실효과와 빙하";
+    box.innerHTML =
+      '<div class="slider-group">' +
+        '이산화탄소(CO₂) 양: <b id="v_co2">' + eCO2 + '</b> 단계<br>' +
+        '<input type="range" min="0" max="100" value="' + eCO2 + '" oninput="eCO2=Number(this.value); document.getElementById(\'v_co2\').innerText=eCO2;">' +
+      '</div>' +
+      '<div class="slider-group">' +
+        '<label><input type="checkbox" ' + (eShowRays ? 'checked' : '') + ' onchange="eShowRays=this.checked;"> 열 반사(온실효과) 보기</label>' +
+      '</div>' +
+      '<div class="btn-row">' +
+        '<button onclick="eCO2=5; makeControls();">빙하기</button>' +
+        '<button onclick="eCO2=35; makeControls();">보통 지구</button>' +
+        '<button onclick="eCO2=95; makeControls();">지구온난화 심각</button>' +
+      '</div>';
+  }
+}
+
+// 과목별 교과서 원리 및 3문제 확인 퀴즈 생성
+function makeInfoAndQuiz() {
+  var info = document.getElementById("infoText");
+  var quiz = document.getElementById("quizArea");
+
+  if (currentTab == "phys") {
+    info.innerHTML =
+      "<b>[교과서 원리]</b> 수평으로 던진 파란 공도 아래쪽으로는 빨간 공과 똑같이 중력만 받습니다. " +
+      "그래서 수평 속도를 아무리 빠르게 해도 <b>두 공은 항상 같은 높이에 있고 땅에 동시에 떨어집니다!</b>";
+  }
+  else if (currentTab == "chem") {
+    info.innerHTML =
+      "<b>[교과서 원리]</b> 산(H+)과 염기(OH-)가 만나면 물(H₂O)이 만들어지면서 열(중화열)이 발생합니다. " +
+      "지시약 색깔 변화: <b>BTB(노랑-초록-파랑)</b>, <b>페놀프탈레인(무색-무색-붉은색)</b>, <b>메틸오렌지(빨간색-주황색-노란색)</b>.";
+  }
+  else if (currentTab == "bio") {
+    info.innerHTML =
+      "<b>[교과서 원리]</b> 삼투 현상은 물이 농도가 낮은 곳에서 높은 곳으로 세포막을 통과해 이동하는 현상입니다. " +
+      "적혈구 농도는 약 0.9%여서, 맹물에 넣으면 물이 너무 많이 들어와 터지고(용혈), 짠물에 넣으면 물이 빠져나가 쪼그라듭니다.";
+  }
+  else if (currentTab == "earth") {
+    info.innerHTML =
+      "<b>[교과서 원리]</b> 대기 중 이산화탄소(CO₂)는 지구가 우주로 내보내는 열을 다시 지표면으로 돌려보내는 '온실효과'를 일으킵니다. " +
+      "CO₂가 너무 많아지면 지구가 뜨거워져 빙하가 녹고 해수면이 올라갑니다.";
+  }
+
+  // 현재 과목의 3문제 퀴즈 HTML 만들기
+  var list = quizData[currentTab];
+  var html =
+    '<div>' +
+      '<b>[확인 퀴즈]</b> (이 과목 맞힌 개수: <span id="quizScore">0</span> / 3 | 전체: <span id="totalQuizScore">0</span> / 12) ' +
+      '<button onclick="resetCurrentQuiz()" style="font-size:12px; padding:2px 7px; margin-top:0;">[퀴즈 다시 풀기]</button>' +
+    '</div>';
+
+  for (var i = 0; i < list.length; i++) {
+    html += '<div class="quiz-item">';
+    html += '<b>' + list[i].q + '</b><br>';
+    for (var j = 0; j < list[i].opts.length; j++) {
+      html += '<button onclick="checkQuiz(' + i + ', ' + j + ')">' + list[i].opts[j].text + '</button>';
+    }
+    html += '<div id="quizMsg' + i + '" style="margin-top:5px; font-weight:bold;"></div>';
+    html += '</div>';
+  }
+
+  quiz.innerHTML = html;
+  updateQuizScore();
+}
+
+// 퀴즈 정답 확인 함수
+function checkQuiz(qIndex, optIndex) {
+  var item = quizData[currentTab][qIndex].opts[optIndex];
+  var el = document.getElementById("quizMsg" + qIndex);
+
+  if (item.ok) {
+    el.style.color = "green";
+    el.innerText = "O " + item.msg;
+    quizCorrect[currentTab][qIndex] = true;
+  } else {
+    el.style.color = "red";
+    el.innerText = "X " + item.msg;
+  }
+
+  updateQuizScore();
+}
+
+// 현재 과목 퀴즈 다시 풀기
+function resetCurrentQuiz() {
+  quizCorrect[currentTab] = [false, false, false];
+  for (var i = 0; i < 3; i++) {
+    var el = document.getElementById("quizMsg" + i);
+    if (el) el.innerText = "";
+  }
+  updateQuizScore();
+}
+
+// 맞힌 개수 점수판 업데이트
+function updateQuizScore() {
+  var subScore = 0;
+  for (var i = 0; i < 3; i++) {
+    if (quizCorrect[currentTab][i]) subScore++;
+  }
+
+  var totalScore = 0;
+  var tabs = ["phys", "chem", "bio", "earth"];
+  for (var t = 0; t < tabs.length; t++) {
+    for (var k = 0; k < 3; k++) {
+      if (quizCorrect[tabs[t]][k]) totalScore++;
+    }
+  }
+
+  document.getElementById("quizScore").innerText = subScore;
+  document.getElementById("totalQuizScore").innerText = totalScore;
+}
+
+// 물리 실험 시작 및 초기화
+function startPhys() {
+  resetPhys();
+  pRunning = true;
+}
+
+function resetPhys() {
+  pRunning = false;
+  pLanded = false;
+  pTime = 0;
+  pDotsRed = [];
+  pDotsBlue = [];
+}
+
+// ==========================================
+// 1. 물리 캔버스 그리기 (자유낙하 vs 수평발사)
+// ==========================================
+function drawPhysics() {
+  // 하늘과 땅
+  ctx.fillStyle = "#e8f4ff";
+  ctx.fillRect(0, 0, 500, 300);
+  ctx.fillStyle = "#8bc34a";
+  ctx.fillRect(0, 300, 500, 40);
+
+  // 회색 절벽 (높이 60m = 240px, 1m당 4px)
+  ctx.fillStyle = "#888888";
+  ctx.fillRect(0, 60, 55, 240);
+
+  var scale = 4;
+  var startY = 60;
+  var groundY = 300;
+
+  if (pRunning && !pLanded) {
+    pTime = pTime + 0.03;
+    var dropM = 0.5 * pGravity * pTime * pTime;
+    var yNow = startY + dropM * scale;
+
+    // 0.3초 간격으로 잔상 위치 기록
+    if (pDotsRed.length < Math.floor(pTime / 0.3)) {
+      pDotsRed.push({ x: 65, y: yNow });
+      pDotsBlue.push({ x: 65 + pSpeed * pTime * scale, y: yNow });
+    }
+
+    if (yNow >= groundY - 10) {
+      pLanded = true;
+      pRunning = false;
+    }
+  }
+
+  var curDropM = 0.5 * pGravity * pTime * pTime;
+  if (curDropM > pHeight) curDropM = pHeight;
+  var curY = startY + curDropM * scale;
+  if (curY > groundY - 10) curY = groundY - 10;
+
+  var redX = 65;
+  var blueX = 65 + pSpeed * pTime * scale;
+
+  // 잔상 점과 가로 높이 비교 점선 그리기
+  if (pShowDots) {
+    for (var i = 0; i < pDotsRed.length; i++) {
+      ctx.strokeStyle = "#999999";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pDotsRed[i].x, pDotsRed[i].y);
+      ctx.lineTo(pDotsBlue[i].x, pDotsBlue[i].y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#ff9999";
+      ctx.beginPath();
+      ctx.arc(pDotsRed[i].x, pDotsRed[i].y, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#99bbff";
+      ctx.beginPath();
+      ctx.arc(pDotsBlue[i].x, pDotsBlue[i].y, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // 빨간 공 (자유낙하)
+  ctx.fillStyle = "red";
+  ctx.beginPath();
+  ctx.arc(redX, curY, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "black";
+  ctx.stroke();
+
+  // 파란 공 (수평발사)
+  ctx.fillStyle = "blue";
+  ctx.beginPath();
+  ctx.arc(blueX, curY, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // 간단한 텍스트 안내
+  ctx.fillStyle = "black";
+  ctx.font = "12px 맑은 고딕";
+  ctx.fillText("빨간공: 그냥 놓음(자유낙하)", 10, 20);
+  ctx.fillText("파란공: 옆으로 던짐(수평발사)", 10, 38);
+  ctx.fillText("높이 60m", 3, 180);
+
+  var distX = (pSpeed * pTime).toFixed(1);
+  var status = pLanded ? "두 공이 동시에 바닥에 도착!" : (pRunning ? "떨어지는 중..." : "[떨어뜨리기(시작)] 버튼을 누르세요");
+  document.getElementById("resultText").innerHTML =
+    "<b>상태:</b> " + status + "<br>" +
+    "<b>걸린 시간:</b> " + pTime.toFixed(2) + " 초<br>" +
+    "<b>파란 공 날아간 거리:</b> " + distX + " m";
+}
+
+// ==========================================
+// 2. 화학 캔버스 그리기 (산염기 중화반응)
+// ==========================================
+function drawChemistry() {
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, 500, 340);
+
+  // 선택한 지시약 이름과 용액 색깔 판별
+  var indName = "BTB 용액";
+  if (cIndicator == "pp") indName = "페놀프탈레인";
+  else if (cIndicator == "mo") indName = "메틸오렌지";
+
+  var liquidColor = "#e0f7fa";
+  var stateName = "맹물 (반응 없음)";
+
+  if (cAcid > cBase) {
+    // 산성
+    if (cIndicator == "btb") {
+      liquidColor = "#ffee58";
+      stateName = "산성 (BTB: 노란색)";
+    } else if (cIndicator == "pp") {
+      liquidColor = "#eef4f8";
+      stateName = "산성 (페놀프탈레인: 무색)";
+    } else {
+      liquidColor = "#ef5350";
+      stateName = "산성 (메틸오렌지: 빨간색)";
+    }
+  } else if (cAcid == cBase && cAcid > 0) {
+    // 중성 (중화점)
+    if (cIndicator == "btb") {
+      liquidColor = "#66bb6a";
+      stateName = "중성 - 중화점! (BTB: 초록색)";
+    } else if (cIndicator == "pp") {
+      liquidColor = "#eef4f8";
+      stateName = "중성 - 중화점! (페놀프탈레인: 무색)";
+    } else {
+      liquidColor = "#ffa726";
+      stateName = "중성 - 중화점! (메틸오렌지: 주황색)";
+    }
+  } else if (cBase > cAcid) {
+    // 염기성
+    if (cIndicator == "btb") {
+      liquidColor = "#42a5f5";
+      stateName = "염기성 (BTB: 파란색)";
+    } else if (cIndicator == "pp") {
+      liquidColor = "#ec407a";
+      stateName = "염기성 (페놀프탈레인: 붉은색)";
+    } else {
+      liquidColor = "#ffee58";
+      stateName = "염기성 (메틸오렌지: 노란색)";
+    }
+  }
+
+  // 중화열 온도 계산
+  var waterMade = Math.min(cAcid, cBase);
+  var temp = 20 + waterMade * 2.5;
+
+  // 비커 속 용액 채우기
+  var totalDrops = cAcid + cBase;
+  var liquidH = Math.min(180, totalDrops * 9);
+  ctx.fillStyle = liquidColor;
+  ctx.fillRect(100, 280 - liquidH, 220, liquidH);
+
+  // 검은 선으로 그린 단순한 비커
+  ctx.strokeStyle = "black";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(100, 80);
+  ctx.lineTo(100, 280);
+  ctx.lineTo(320, 280);
+  ctx.lineTo(320, 80);
+  ctx.stroke();
+  ctx.lineWidth = 1;
+
+  // 비커 속 이온(H+, OH-, 물) 그리기
+  if (cShowIons) {
+    var leftH = Math.max(0, cAcid - cBase);
+    var leftOH = Math.max(0, cBase - cAcid);
+
+    // 남은 H+ (빨간 원)
+    for (var i = 0; i < leftH; i++) {
+      var ix = 125 + (i % 5) * 38;
+      var iy = 260 - Math.floor(i / 5) * 32;
+      ctx.fillStyle = "red";
+      ctx.strokeStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(ix, iy, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "white";
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillText("H+", ix - 8, iy + 4);
+    }
+
+    // 남은 OH- (파란 원)
+    for (var j = 0; j < leftOH; j++) {
+      var jx = 125 + (j % 5) * 38;
+      var jy = 260 - Math.floor(j / 5) * 32;
+      ctx.fillStyle = "blue";
+      ctx.strokeStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(jx, jy, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "white";
+      ctx.font = "bold 10px sans-serif";
+      ctx.fillText("OH-", jx - 10, jy + 4);
+    }
+
+    // 만들어진 물 (하얀 원)
+    for (var k = 0; k < waterMade; k++) {
+      var kx = 125 + (k % 5) * 38;
+      var ky = 220 - Math.floor(k / 5) * 28;
+      if (ky < 280 - liquidH + 15) ky = 280 - liquidH + 15;
+      ctx.fillStyle = "white";
+      ctx.strokeStyle = "#333333";
+      ctx.beginPath();
+      ctx.arc(kx, ky, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "black";
+      ctx.font = "10px 맑은 고딕";
+      ctx.fillText("물", kx - 5, ky + 4);
+    }
+  }
+
+  // 오른쪽 단순 빨간 막대 온도계
+  ctx.fillStyle = "#eeeeee";
+  ctx.strokeStyle = "black";
+  ctx.fillRect(390, 80, 24, 180);
+  ctx.strokeRect(390, 80, 24, 180);
+
+  var barH = ((temp - 15) / 35) * 160;
+  ctx.fillStyle = "red";
+  ctx.fillRect(394, 260 - barH, 16, barH);
+  ctx.beginPath();
+  ctx.arc(402, 270, 18, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "black";
+  ctx.font = "bold 13px 맑은 고딕";
+  ctx.fillText("온도계", 382, 65);
+  ctx.fillText(temp.toFixed(1) + "°C", 380, 308);
+  ctx.fillText("비커 (" + indName + ")", 145, 308);
+
+  document.getElementById("resultText").innerHTML =
+    "<b>액성:</b> " + stateName + "<br>" +
+    "<b>만들어진 물:</b> " + waterMade + " 개<br>" +
+    "<b>용액 온도:</b> " + temp.toFixed(1) + " °C";
+}
+
+// ==========================================
+// 3. 생명 캔버스 그리기 (적혈구 삼투현상)
+// ==========================================
+function drawBiology() {
+  ctx.fillStyle = "#f0f8ff";
+  ctx.fillRect(0, 0, 500, 340);
+
+  // 동그란 현미경 시야
+  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = "#333333";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(250, 170, 140, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.lineWidth = 1;
+
+  var cellState = "";
+  var waterDir = "";
+  var burst = false;
+  var shrunk = false;
+  var radius = 45;
+
+  if (bSalt <= 0.2) {
+    burst = true;
+    cellState = "저장액 -> 적혈구 터짐! (용혈)";
+    waterDir = "물이 너무 많이 들어옴";
+  } else if (bSalt < 0.8) {
+    radius = 45 + (0.9 - bSalt) * 35;
+    cellState = "저장액 -> 적혈구가 부풀어 오름";
+    waterDir = "밖에서 안으로 물 이동";
+  } else if (bSalt <= 1.0) {
+    radius = 45;
+    cellState = "등장액 (0.9%) -> 정상 크기 유지";
+    waterDir = "들어오는 물 = 나가는 물";
+  } else {
+    shrunk = true;
+    radius = Math.max(22, 45 - (bSalt - 0.9) * 20);
+    cellState = "고장액 -> 쭈글쭈글 쪼그라듦";
+    waterDir = "안에서 밖으로 물 빠져나감";
+  }
+
+  // 적혈구 그리기
+  if (burst) {
+    // 터진 조각들
+    ctx.fillStyle = "#e53935";
+    ctx.beginPath(); ctx.arc(220, 150, 18, 0, Math.PI * 1.3); ctx.fill();
+    ctx.beginPath(); ctx.arc(280, 160, 16, 1, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(245, 205, 19, 0.5, Math.PI * 1.7); ctx.fill();
+    ctx.fillStyle = "red";
+    ctx.font = "bold 20px 맑은 고딕";
+    ctx.fillText("펑!! (용혈)", 202, 178);
+  } else if (shrunk) {
+    // 쭈글쭈글한 별 모양
+    ctx.fillStyle = "#c62828";
+    ctx.strokeStyle = "#7f0000";
+    ctx.beginPath();
+    for (var a = 0; a < 16; a++) {
+      var ang = (a / 16) * Math.PI * 2;
+      var rr = (a % 2 == 0) ? radius : radius * 0.72;
+      var px = 250 + Math.cos(ang) * rr;
+      var py = 170 + Math.sin(ang) * rr;
+      if (a == 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = "#e53935";
+    ctx.strokeStyle = "#8e0000";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(250, 170, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#ff8a80";
+    ctx.beginPath();
+    ctx.arc(250, 170, radius * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 1;
+  }
+
+  // 물 이동 화살표 텍스트 표시
+  if (bShowArrow) {
+    ctx.fillStyle = "#0277bd";
+    ctx.font = "bold 14px 맑은 고딕";
+    if (bSalt < 0.8) {
+      ctx.fillText("물 →", 130, 175);
+      ctx.fillText("← 물", 335, 175);
+      ctx.fillText("물 ↓", 236, 75);
+    } else if (bSalt > 1.0) {
+      ctx.fillText("← 물", 130, 175);
+      ctx.fillText("물 →", 335, 175);
+      ctx.fillText("물 ↑", 236, 75);
+    } else {
+      ctx.fillText("물 ⇄", 130, 175);
+      ctx.fillText("⇄ 물", 335, 175);
+    }
+  }
+
+  ctx.fillStyle = "black";
+  ctx.font = "12px 맑은 고딕";
+  ctx.fillText("현미경 시야 (적혈구 내부 농도: 0.9%)", 10, 20);
+
+  document.getElementById("resultText").innerHTML =
+    "<b>상태:</b> " + cellState + "<br>" +
+    "<b>물 이동:</b> " + waterDir + "<br>" +
+    "<b>소금물 농도:</b> " + bSalt.toFixed(1) + " %";
+}
+
+// ==========================================
+// 4. 지구 캔버스 그리기 (온실효과와 빙하)
+// ==========================================
+function drawEarth() {
+  var earthTemp = -10 + eCO2 * 0.38;
+
+  // 하늘 색깔
+  if (eCO2 > 70) ctx.fillStyle = "#ffe0b2";
+  else if (eCO2 > 40) ctx.fillStyle = "#cfe8ff";
+  else ctx.fillStyle = "#b3e5fc";
+  ctx.fillRect(0, 0, 500, 340);
+
+  // 노란 태양 동그라미 (왼쪽 위)
+  ctx.fillStyle = "#ffeb3b";
+  ctx.strokeStyle = "#f57f17";
+  ctx.beginPath();
+  ctx.arc(48, 38, 22, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // 하늘에 떠다니는 회색 이산화탄소 점들
+  var dotCount = Math.floor(eCO2 * 0.8);
+  ctx.fillStyle = "rgba(80, 80, 80, 0.55)";
+  for (var i = 0; i < dotCount; i++) {
+    var dx = ((i * 67 + animTick * 0.5) % 480) + 10;
+    var dy = 72 + (i * 29) % 28;
+    ctx.beginPath();
+    ctx.arc(dx, dy, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = "#444444";
+  ctx.font = "11px 맑은 고딕";
+  ctx.fillText("← 이산화탄소(CO₂) 층", 365, 90);
+
+  // 온도에 따라 올라가는 파란 바다
+  var seaRise = Math.max(0, earthTemp * 1.1);
+  var seaY = 258 - seaRise;
+
+  // 직선으로 그린 태양빛과 반사되는 빨간 열 화살표 (왼쪽 구역에 배치)
+  if (eShowRays) {
+    ctx.strokeStyle = "#f9a825";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(65, 55); ctx.lineTo(90, seaY); ctx.stroke();
+
+    ctx.strokeStyle = "red";
+    ctx.beginPath(); ctx.moveTo(100, seaY); ctx.lineTo(125, 92); ctx.stroke();
+
+    if (eCO2 >= 25) {
+      ctx.beginPath(); ctx.moveTo(125, 92); ctx.lineTo(155, seaY); ctx.stroke();
+      ctx.fillStyle = "red";
+      ctx.font = "11px 맑은 고딕";
+      ctx.fillText("열이 다시 내려옴!", 148, 126);
+      ctx.fillText("(온실효과)", 158, 141);
+    } else {
+      ctx.beginPath(); ctx.moveTo(125, 92); ctx.lineTo(155, 18); ctx.stroke();
+      ctx.fillStyle = "blue";
+      ctx.font = "11px 맑은 고딕";
+      ctx.fillText("열이 우주로 빠져나감", 165, 40);
+    }
+    ctx.lineWidth = 1;
+  }
+
+  // 바다 그리기
+  ctx.fillStyle = "#1e88e5";
+  ctx.fillRect(0, seaY, 500, 340 - seaY);
+
+  // 온도에 따라 줄어드는 하얀 네모 빙하 (오른쪽 구역에 배치)
+  var iceWidth = Math.max(24, 230 - Math.max(0, earthTemp + 5) * 6.5);
+  var bearX = 340;
+  var iceX = bearX - iceWidth / 2;
+  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = "#90caf9";
+  ctx.fillRect(iceX, seaY - 20, iceWidth, 32);
+  ctx.strokeRect(iceX, seaY - 20, iceWidth, 32);
+
+  // 동그라미 3개로 대충 그린 북극곰 (몸통, 머리, 눈)
+  var bearY = seaY - 32;
+  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = "#333333";
+  ctx.beginPath(); ctx.arc(bearX, bearY, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(bearX + 12, bearY - 12, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "black";
+  ctx.beginPath(); ctx.arc(bearX + 16, bearY - 14, 2, 0, Math.PI * 2); ctx.fill();
+
+  // 북극곰 대사 표시 (북극곰 머리 위로 깔끔하게 띄움)
+  ctx.textAlign = "center";
+  if (earthTemp >= 20) {
+    ctx.fillStyle = "red";
+    ctx.font = "bold 13px 맑은 고딕";
+    ctx.fillText("북극곰: 얼음이 다 녹았어 살려줘!!", bearX, bearY - 38);
+  } else if (earthTemp <= -5) {
+    ctx.fillStyle = "blue";
+    ctx.font = "bold 12px 맑은 고딕";
+    ctx.fillText("북극곰: 너무 추워요 (빙하기)", bearX, bearY - 38);
+  }
+  ctx.textAlign = "left";
+
+  var icePct = Math.round((iceWidth / 230) * 100);
+  var warn = earthTemp >= 20 ? "위험! 빙하가 거의 다 녹았습니다." : (earthTemp <= -5 ? "너무 추워서 지구가 얼었습니다." : "적당한 온도입니다.");
+  document.getElementById("resultText").innerHTML =
+    "<b>지구 평균 기온:</b> " + earthTemp.toFixed(1) + " °C<br>" +
+    "<b>남은 빙하 크기:</b> " + icePct + " %<br>" +
+    "<b>상태:</b> " + warn;
+}
+
+// ==========================================
+// 실험 결과 기록장 저장 및 표 출력
+// ==========================================
+function saveLog() {
+  var subj = "";
+  var cond = "";
+  var res = "";
+
+  if (currentTab == "phys") {
+    subj = "물리";
+    cond = "속도 " + pSpeed + "m/s, 중력 " + pGravity;
+    res = "낙하시간 " + pTime.toFixed(2) + "초, 거리 " + (pSpeed * pTime).toFixed(1) + "m";
+  } else if (currentTab == "chem") {
+    subj = "화학";
+    var indLabel = (cIndicator == "btb") ? "BTB" : (cIndicator == "pp" ? "페놀프탈레인" : "메틸오렌지");
+    cond = indLabel + ", 염산 " + cAcid + "방울 + 수산화나트륨 " + cBase + "방울";
+    var st = "맹물";
+    if (cAcid > cBase) {
+      st = (cIndicator == "btb") ? "산성(노랑)" : (cIndicator == "pp" ? "산성(무색)" : "산성(빨강)");
+    } else if (cAcid == cBase && cAcid > 0) {
+      st = (cIndicator == "btb") ? "중성(초록)" : (cIndicator == "pp" ? "중성(무색)" : "중성(주황)");
+    } else if (cBase > cAcid) {
+      st = (cIndicator == "btb") ? "염기성(파랑)" : (cIndicator == "pp" ? "염기성(붉은색)" : "염기성(노랑)");
+    }
+    var tmp = (20 + Math.min(cAcid, cBase) * 2.5).toFixed(1);
+    res = st + ", 온도 " + tmp + "°C";
+  } else if (currentTab == "bio") {
+    subj = "생명";
+    cond = "소금물 농도 " + bSalt.toFixed(1) + "%";
+    res = (bSalt <= 0.2) ? "적혈구 터짐(용혈)" : (bSalt < 0.8 ? "부풀어 오름" : (bSalt <= 1.0 ? "정상 크기" : "쪼그라듦"));
+  } else if (currentTab == "earth") {
+    subj = "지구";
+    cond = "이산화탄소 " + eCO2 + "단계";
+    var et = (-10 + eCO2 * 0.38).toFixed(1);
+    res = "기온 " + et + "°C";
+  }
+
+  logList.push({ subj: subj, cond: cond, res: res });
+  drawLogTable();
+}
+
+function clearLog() {
+  logList = [];
+  drawLogTable();
+}
+
+function drawLogTable() {
+  var tbody = document.getElementById("logBody");
+  if (logList.length == 0) {
+    tbody.innerHTML = '<tr><td colspan="4">아직 기록이 없습니다. 실험 후 [실험 결과 기록하기]를 눌러보세요.</td></tr>';
+    return;
+  }
+  var html = "";
+  for (var i = 0; i < logList.length; i++) {
+    html += "<tr>" +
+      "<td>" + (i + 1) + "</td>" +
+      "<td>" + logList[i].subj + "</td>" +
+      "<td>" + logList[i].cond + "</td>" +
+      "<td>" + logList[i].res + "</td>" +
+    "</tr>";
+  }
+  tbody.innerHTML = html;
+}
+
+// 애니메이션 반복 루프
+function mainLoop() {
+  animTick++;
+  if (currentTab == "phys") drawPhysics();
+  else if (currentTab == "chem") drawChemistry();
+  else if (currentTab == "bio") drawBiology();
+  else if (currentTab == "earth") drawEarth();
+
+  requestAnimationFrame(mainLoop);
+}
+
+// 페이지가 모두 열리면 실행 시작
+window.onload = function () {
+  changeTab("phys");
+  mainLoop();
+};
+</script>
+</body>
+</html>
