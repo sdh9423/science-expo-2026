@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#f5a8c6" />
+<title>PHYSICS LAB | 핑크 설문형 방탈출</title>
+<style>
+  :root {
+    --bg: #050b14;
+    --panel: rgba(11, 23, 39, .88);
+    --panel-2: rgba(14, 30, 49, .88);
+    --line: rgba(90, 174, 222, .22);
+    --cyan: #63d9ff;
+    --cyan-2: #24a9e8;
+    --text: #eaf6ff;
+    --muted: #91a8bb;
+    --green: #73f0ba;
+    --red: #ff6c83;
+    --amber: #ffc76a;
+    --shadow: 0 24px 70px rgba(0,0,0,.38);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--text);
+    background:
+      radial-gradient(ellipse at 12% 0%, rgba(27,117,171,.20), transparent 36%),
+      radial-gradient(ellipse at 95% 20%, rgba(31,91,139,.16), transparent 32%),
+      linear-gradient(145deg, #040913 0%, #081321 48%, #050a13 100%);
+    font-family: Inter, Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif;
+    letter-spacing: -.02em;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .22;
+    background-image: linear-gradient(rgba(108,188,224,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(108,188,224,.055) 1px, transparent 1px);
+    background-size: 44px 44px; mask-image: linear-gradient(to bottom, black, transparent 92%);
+  }
+  button { font: inherit; }
+  .shell { width: min(1160px, calc(100% - 40px)); margin: 0 auto; position: relative; }
+  header { height: 76px; display:flex; align-items:center; justify-content:space-between; border-bottom: 1px solid rgba(115,190,226,.15); }
+  .brand { display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--text); }
+  .brand-mark { width:38px; height:38px; display:grid; place-items:center; border:1px solid rgba(99,217,255,.65); color:var(--cyan); transform:rotate(45deg); box-shadow:0 0 22px rgba(99,217,255,.12), inset 0 0 18px rgba(99,217,255,.08); }
+  .brand-mark span { transform:rotate(-45deg); font-weight:900; font-size:13px; letter-spacing:-.08em; }
+  .brand-name { font-size:13px; font-weight:800; letter-spacing:.16em; }
+  .brand-sub { color:var(--muted); font-size:9px; letter-spacing:.22em; margin-top:3px; }
+  .header-right { display:flex; align-items:center; gap:10px; }
+  .system-label { color:#8ca7bb; font-size:10px; letter-spacing:.17em; }
+  .icon-btn { height:36px; min-width:36px; padding:0 11px; display:flex; align-items:center; justify-content:center; gap:7px; border:1px solid var(--line); border-radius:8px; background:rgba(11,25,42,.65); color:#b9d3e3; cursor:pointer; font-size:11px; transition:.2s; }
+  .icon-btn:hover { border-color:rgba(99,217,255,.6); color:var(--cyan); }
+  main { padding:42px 0 54px; }
+  .eyebrow { color:var(--cyan); font-size:10px; font-weight:800; letter-spacing:.24em; display:flex; align-items:center; gap:10px; }
+  .eyebrow::before { content:""; width:24px; height:1px; background:var(--cyan); box-shadow:0 0 10px var(--cyan); }
+  .hero { display:flex; align-items:flex-end; justify-content:space-between; gap:28px; margin-bottom:30px; }
+  h1 { margin:13px 0 10px; font-size:clamp(32px, 5vw, 55px); line-height:1.04; letter-spacing:-.065em; font-weight:900; }
+  h1 .accent { color:var(--cyan); text-shadow:0 0 30px rgba(99,217,255,.23); }
+  .hero-copy { max-width:610px; color:#9eb4c5; font-size:14px; line-height:1.75; margin:0; }
+  .mission-card { min-width:218px; padding:16px 18px; background:linear-gradient(135deg, rgba(21,50,73,.7), rgba(8,21,36,.78)); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); }
+  .mission-card .label { color:#7895a9; font-size:9px; letter-spacing:.2em; }
+  .mission-big { font-size:27px; font-weight:900; margin:7px 0 3px; letter-spacing:-.05em; }
+  .mission-big span { color:var(--cyan); }
+  .mission-foot { color:#829bae; font-size:10px; }
+  .layout { display:grid; grid-template-columns:260px minmax(0,1fr); gap:18px; align-items:stretch; }
+  .sidebar, .main-panel { background:linear-gradient(145deg, rgba(12,26,43,.94), rgba(7,17,30,.94)); border:1px solid var(--line); border-radius:13px; box-shadow:var(--shadow); }
+  .sidebar { padding:21px 18px; }
+  .side-heading { display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:800; letter-spacing:.12em; color:#b8d1e1; }
+  .live { display:flex; align-items:center; gap:6px; color:var(--green); font-size:9px; letter-spacing:.12em; }
+  .live::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); }
+  .progress-wrap { margin:18px 0 22px; }
+  .progress-meta { display:flex; justify-content:space-between; color:#829bad; font-size:10px; margin-bottom:9px; }
+  .progress-track { width:100%; height:5px; border-radius:10px; background:#172b3d; overflow:hidden; }
+  .progress-fill { height:100%; width:0%; background:linear-gradient(90deg, #278fc8, #70e4ff); box-shadow:0 0 14px rgba(99,217,255,.5); transition:width .45s ease; }
+  .room-list { display:flex; flex-direction:column; gap:7px; }
+  .room-item { position:relative; min-height:57px; padding:10px 10px; display:grid; grid-template-columns:28px 1fr auto; align-items:center; gap:9px; border:1px solid transparent; border-radius:8px; color:#72899c; transition:.25s; }
+  .room-item.active { color:#e8f8ff; background:rgba(37,137,185,.13); border-color:rgba(99,217,255,.35); box-shadow:inset 3px 0 0 var(--cyan); }
+  .room-item.done { color:#a4e9cf; }
+  .room-num { height:27px; width:27px; display:grid; place-items:center; border:1px solid rgba(130,165,190,.2); border-radius:6px; font-size:10px; font-weight:800; }
+  .room-item.active .room-num { border-color:rgba(99,217,255,.7); color:var(--cyan); }
+  .room-item.done .room-num { border-color:rgba(115,240,186,.45); color:var(--green); }
+  .room-title { font-size:11px; font-weight:750; }
+  .room-sub { color:#647f93; font-size:9px; margin-top:4px; }
+  .room-state { font-size:9px; color:#5e778b; }
+  .room-item.active .room-state { color:var(--cyan); }
+  .room-item.done .room-state { color:var(--green); }
+  .side-rule { margin:21px 0 17px; border:0; border-top:1px solid rgba(110,171,205,.13); }
+  .rule-title { color:#8ba5b9; font-size:9px; letter-spacing:.16em; font-weight:800; margin-bottom:9px; }
+  .rule-copy { font-size:10px; line-height:1.75; color:#6f899e; }
+  .rule-copy strong { color:#b4d3e5; font-weight:700; }
+  .main-panel { min-height:600px; overflow:hidden; position:relative; }
+  .panel-top { height:45px; display:flex; align-items:center; justify-content:space-between; padding:0 23px; background:rgba(17,38,57,.55); border-bottom:1px solid rgba(110,171,205,.13); }
+  .panel-code { color:#6f8ba0; font-size:9px; letter-spacing:.16em; }
+  .panel-status { display:flex; align-items:center; gap:7px; color:var(--green); font-size:9px; letter-spacing:.12em; }
+  .panel-status::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); }
+  .room-content { padding:27px clamp(20px, 4vw, 42px) 32px; }
+  .room-kicker { display:flex; align-items:center; gap:9px; color:var(--cyan); font-size:10px; letter-spacing:.17em; font-weight:800; }
+  .room-kicker .tag { padding:5px 8px; border:1px solid rgba(99,217,255,.25); background:rgba(31,135,182,.1); border-radius:4px; font-size:9px; letter-spacing:.06em; }
+  h2 { font-size:clamp(24px, 3vw, 32px); margin:13px 0 8px; letter-spacing:-.055em; }
+  .room-description { color:#91aabb; font-size:12px; line-height:1.7; margin:0; }
+  .scene { min-height:105px; margin:22px 0 21px; position:relative; overflow:hidden; border:1px solid rgba(87,169,209,.22); border-radius:9px; background:linear-gradient(110deg, rgba(11,40,60,.96), rgba(8,22,38,.96)); display:flex; align-items:center; padding:17px 20px; }
+  .scene::before { content:""; position:absolute; width:180px; height:180px; border:1px solid rgba(99,217,255,.12); border-radius:50%; right:8%; top:-82px; box-shadow:0 0 0 18px rgba(99,217,255,.025), 0 0 0 37px rgba(99,217,255,.02), 0 0 55px rgba(99,217,255,.1); }
+  .scene::after { content:""; position:absolute; width:210px; height:1px; right:2%; bottom:23px; background:linear-gradient(90deg, transparent, rgba(99,217,255,.35), transparent); transform:rotate(-24deg); }
+  .scene-icon { height:49px; width:49px; flex:none; display:grid; place-items:center; border:1px solid rgba(99,217,255,.35); border-radius:10px; color:var(--cyan); background:rgba(29,128,174,.13); margin-right:15px; box-shadow:0 0 25px rgba(99,217,255,.08); }
+  .scene-icon svg { width:25px; height:25px; }
+  .scene-copy { position:relative; z-index:1; max-width:75%; }
+  .scene-label { color:#6f9ab2; font-size:9px; letter-spacing:.2em; margin-bottom:6px; }
+  .scene-text { color:#c7dce9; font-size:12px; line-height:1.65; }
+  .question-label { color:#7e9aaf; font-size:9px; letter-spacing:.19em; font-weight:800; margin-bottom:10px; }
+  .question { font-size:17px; line-height:1.6; font-weight:750; letter-spacing:-.035em; margin:0 0 17px; max-width:760px; }
+  .options { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+  .option { min-height:60px; padding:11px 13px; display:flex; align-items:center; gap:12px; border:1px solid rgba(105,157,188,.23); background:rgba(12,30,47,.78); color:#bfd0dc; border-radius:8px; text-align:left; cursor:pointer; transition:all .18s ease; }
+  .option:hover:not(:disabled) { border-color:rgba(99,217,255,.65); background:rgba(24,74,101,.48); transform:translateY(-1px); color:white; }
+  .option:focus-visible, .icon-btn:focus-visible, .action-btn:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
+  .option:disabled { cursor:default; opacity:.68; }
+  .option-key { width:27px; height:27px; flex:none; display:grid; place-items:center; border:1px solid rgba(116,164,192,.23); border-radius:6px; color:#80a2b7; font-size:10px; font-weight:850; }
+  .option-text { font-size:12px; line-height:1.55; }
+  .option.selected-correct { border-color:rgba(115,240,186,.6); background:rgba(29,105,82,.18); }
+  .option.selected-correct .option-key { color:var(--green); border-color:rgba(115,240,186,.6); }
+  .option.selected-wrong { border-color:rgba(255,108,131,.65); background:rgba(133,38,60,.18); }
+  .option.selected-wrong .option-key { color:var(--red); border-color:rgba(255,108,131,.65); }
+  .hint-row { display:flex; align-items:center; justify-content:space-between; margin-top:16px; gap:12px; }
+  .hint-btn { background:none; border:0; color:#7e9db2; padding:6px 0; cursor:pointer; font-size:10px; }
+  .hint-btn:hover { color:var(--cyan); }
+  .hint-box { display:none; margin-top:10px; padding:11px 13px; color:#a8c3d4; background:rgba(37,98,130,.12); border-left:2px solid var(--cyan); font-size:11px; line-height:1.6; }
+  .hint-box.show { display:block; animation:fadeIn .2s ease; }
+  .feedback { display:none; margin-top:17px; padding:14px 15px; border-radius:8px; font-size:11px; line-height:1.7; }
+  .feedback.show { display:block; animation:fadeIn .25s ease; }
+  .feedback.good { background:rgba(31,128,94,.13); border:1px solid rgba(115,240,186,.27); color:#bcebd7; }
+  .feedback.bad { background:rgba(139,39,62,.15); border:1px solid rgba(255,108,131,.32); color:#ffd0d7; }
+  .feedback-title { font-weight:900; margin-bottom:4px; letter-spacing:.02em; }
+  .feedback-detail { color:inherit; opacity:.86; }
+  .feedback-actions { margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; color:#e3aab5; font-size:10px; }
+  .action-btn { border:1px solid rgba(99,217,255,.45); background:rgba(24,112,153,.22); color:#dff7ff; padding:10px 15px; border-radius:7px; font-size:11px; font-weight:800; cursor:pointer; transition:.2s; }
+  .action-btn:hover { background:rgba(34,144,190,.34); border-color:var(--cyan); }
+  .action-btn.primary { background:linear-gradient(100deg, #147db0, #1a9bc7); border-color:rgba(110,224,255,.55); box-shadow:0 7px 22px rgba(15,133,184,.18); }
+  .action-btn.primary:hover { filter:brightness(1.14); }
+  .action-btn.danger { color:#ffd5dc; border-color:rgba(255,108,131,.36); background:rgba(120,35,54,.16); }
+  .action-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:21px; padding-top:17px; border-top:1px solid rgba(110,171,205,.12); }
+  .action-note { color:#607d92; font-size:9px; line-height:1.5; }
+  .complete-screen { display:none; min-height:550px; padding:55px 30px; text-align:center; align-items:center; justify-content:center; flex-direction:column; }
+  .complete-screen.show { display:flex; animation:fadeIn .5s ease; }
+  .complete-emblem { width:98px; height:98px; display:grid; place-items:center; border:1px solid rgba(115,240,186,.55); border-radius:50%; color:var(--green); box-shadow:0 0 0 12px rgba(115,240,186,.04), 0 0 55px rgba(115,240,186,.16); margin-bottom:28px; }
+  .complete-emblem svg { width:43px; height:43px; }
+  .complete-screen h2 { font-size:38px; margin:10px 0; }
+  .complete-screen p { max-width:470px; color:#9cb4c5; font-size:13px; line-height:1.8; }
+  .complete-stats { display:flex; gap:12px; margin:20px 0 27px; }
+  .stat-box { min-width:110px; padding:12px 17px; border:1px solid rgba(115,240,186,.2); background:rgba(22,77,62,.14); border-radius:8px; }
+  .stat-value { color:var(--green); font-size:20px; font-weight:900; }
+  .stat-label { color:#72998b; font-size:9px; letter-spacing:.12em; margin-top:4px; }
+  footer { display:flex; justify-content:space-between; gap:20px; padding:17px 2px 0; color:#536d81; font-size:9px; line-height:1.7; }
+  footer a { color:#6da9c8; text-decoration:none; }
+  footer a:hover { color:var(--cyan); }
+  .scanline { position:absolute; left:0; right:0; top:0; height:1px; background:linear-gradient(90deg, transparent, rgba(99,217,255,.3), transparent); opacity:.6; animation:scan 7s linear infinite; pointer-events:none; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes scan { from { transform:translateY(0); } to { transform:translateY(600px); } }
+  @media (max-width:850px) {
+    .layout { grid-template-columns:1fr; }
+    .sidebar { order:2; }
+    .main-panel { order:1; }
+    .room-list { display:grid; grid-template-columns:repeat(3,1fr); }
+    .room-item { grid-template-columns:25px 1fr; min-height:53px; }
+    .room-state { display:none; }
+    .room-sub { display:none; }
+    .side-rule, .rule-title, .rule-copy { display:none; }
+    .sidebar { padding:16px; }
+    .progress-wrap { margin:13px 0 15px; }
+    .main-panel { min-height:0; }
+  }
+  @media (max-width:560px) {
+    .shell { width:min(100% - 24px, 1160px); }
+    header { height:64px; }
+    .system-label { display:none; }
+    main { padding:27px 0 36px; }
+    .hero { align-items:flex-start; flex-direction:column; margin-bottom:20px; gap:17px; }
+    .mission-card { width:100%; display:flex; align-items:center; justify-content:space-between; }
+    .mission-big { margin:0; font-size:22px; }
+    .mission-foot { display:none; }
+    .room-list { grid-template-columns:repeat(2,1fr); }
+    .panel-top { padding:0 15px; }
+    .room-content { padding:22px 16px 22px; }
+    .scene { padding:14px; min-height:98px; margin:17px 0; }
+    .scene-copy { max-width:100%; }
+    .scene-icon { width:42px; height:42px; margin-right:11px; }
+    .options { grid-template-columns:1fr; }
+    .option { min-height:53px; }
+    .question { font-size:15px; }
+    .action-row { align-items:flex-start; flex-direction:column; }
+    .action-row .action-btn { width:100%; }
+    footer { flex-direction:column; gap:5px; }
+    .complete-screen { min-height:480px; padding:42px 18px; }
+    .complete-stats { gap:7px; }
+    .stat-box { min-width:90px; padding:10px 11px; }
+  }
+
+
+/* PINK QUESTIONNAIRE REDESIGN */
+:root {
+  --bg: #fff4f8;
+  --panel: #ffffff;
+  --panel-2: #fff8fb;
+  --line: #f2cbd9;
+  --cyan: #d94f8b;
+  --cyan-2: #c43c7b;
+  --text: #493341;
+  --muted: #9b7b8b;
+  --green: #328b68;
+  --red: #d64d70;
+  --amber: #bb7b36;
+  --shadow: 0 16px 42px rgba(160, 75, 112, .10);
+}
+html { background:#fff4f8; }
+body {
+  color:#493341;
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(255,190,215,.50), transparent 34%),
+    radial-gradient(ellipse at 95% 12%, rgba(255,215,230,.62), transparent 32%),
+    linear-gradient(180deg,#fff5f9 0%,#fff0f6 100%);
+  font-family: Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif;
+  letter-spacing:-.025em;
+}
+body::before { display:none; }
+.shell { width:min(820px,calc(100% - 32px)); }
+header {
+  height:70px;
+  border-bottom:1px solid #f2d7e1;
+}
+.brand { color:#57394a; }
+.brand-mark {
+  transform:none;
+  border:0;
+  border-radius:12px;
+  color:#fff;
+  background:linear-gradient(135deg,#ec83ad,#d94f8b);
+  box-shadow:0 6px 16px rgba(217,79,139,.22);
+}
+.brand-mark span { transform:none; }
+.brand-name { color:#613d51; letter-spacing:.12em; }
+.brand-sub,.system-label { color:#b18a9d; }
+.icon-btn {
+  border:1px solid #f0cad9;
+  border-radius:999px;
+  background:#fff;
+  color:#95647c;
+}
+.icon-btn:hover { border-color:#df6f9f; color:#c43c7b; background:#fff7fa; }
+main { padding:28px 0 48px; }
+.hero {
+  display:block;
+  margin:0 auto 18px;
+  padding:28px 30px 26px;
+  border:1px solid #efbcd0;
+  border-top:8px solid #e875a4;
+  border-radius:18px;
+  background:linear-gradient(135deg,#fff 0%,#fff8fb 100%);
+  box-shadow:var(--shadow);
+}
+.eyebrow { color:#c34b80; font-size:10px; letter-spacing:.17em; }
+.eyebrow::before { background:#e875a4; box-shadow:none; }
+h1 {
+  color:#543548;
+  margin:12px 0 10px;
+  font-size:clamp(28px,5vw,43px);
+  line-height:1.12;
+  letter-spacing:-.06em;
+}
+h1 .accent { color:#dc6598; text-shadow:none; }
+.hero-copy { color:#927587; font-size:13px; line-height:1.8; max-width:650px; }
+.mission-card {
+  margin-top:20px;
+  min-width:0;
+  padding:13px 16px;
+  border:1px solid #f3d5e0;
+  border-radius:12px;
+  background:#fff;
+  box-shadow:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.mission-card .label { color:#ad8297; }
+.mission-big { color:#694358; font-size:24px; margin:0; }
+.mission-big span { color:#d94f8b; }
+.mission-foot { color:#b18a9d; }
+.layout { display:flex; flex-direction:column; gap:14px; }
+.sidebar,.main-panel {
+  background:#fff;
+  border:1px solid #f0d1de;
+  border-radius:16px;
+  box-shadow:var(--shadow);
+}
+.sidebar { order:0; padding:18px 20px 17px; }
+.side-heading {
+  color:#71485f;
+  font-size:11px;
+  letter-spacing:.08em;
+}
+.live { color:#c45182; }
+.live::before { background:#e875a4; box-shadow:0 0 0 4px #fdeaf1; }
+.progress-wrap { margin:14px 0 14px; }
+.progress-meta { color:#a18494; }
+.progress-track { height:8px; background:#fbe5ee; }
+.progress-fill {
+  background:linear-gradient(90deg,#f3a4c2,#d94f8b);
+  box-shadow:none;
+  border-radius:10px;
+}
+.room-list { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+.room-item {
+  min-height:54px;
+  padding:8px 6px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:5px;
+  border:1px solid #f4dce5;
+  border-radius:10px;
+  background:#fffafd;
+  color:#b89aaa;
+  text-align:center;
+}
+.room-item.active {
+  color:#a83f70;
+  background:#fff0f6;
+  border-color:#e88caf;
+  box-shadow:inset 0 0 0 1px #f8d6e4;
+}
+.room-item.done { color:#46866c; background:#f3fbf7; border-color:#cce9dc; }
+.room-num {
+  width:24px; height:24px;
+  border-radius:50%;
+  border:1px solid #f0c9d9;
+  background:#fff;
+  color:#b47e96;
+  font-size:9px;
+}
+.room-item.active .room-num { color:#fff; background:#df6f9f; border-color:#df6f9f; }
+.room-item.done .room-num { color:#fff; background:#69ae8d; border-color:#69ae8d; }
+.room-title { font-size:9px; font-weight:750; line-height:1.3; }
+.room-sub { display:none; }
+.room-state { font-size:8px; color:#bf9eae; }
+.room-item.active .room-state { color:#c45182; }
+.room-item.done .room-state { color:#589878; }
+.side-rule,.rule-title,.rule-copy { display:none; }
+.main-panel { min-height:0; }
+.panel-top {
+  height:44px;
+  padding:0 22px;
+  background:#fff5f9;
+  border-bottom:1px solid #f4dce5;
+}
+.panel-code { color:#b18a9d; letter-spacing:.1em; }
+.panel-status { color:#c45182; }
+.panel-status::before { background:#e875a4; box-shadow:0 0 0 4px #fdeaf1; }
+.scanline { display:none; }
+.room-content { padding:25px clamp(19px,4vw,34px) 28px; }
+.room-kicker { color:#c45182; letter-spacing:.12em; }
+.room-kicker .tag {
+  color:#b14c7c;
+  border:1px solid #f2cbd9;
+  background:#fff2f7;
+  border-radius:999px;
+  padding:5px 10px;
+}
+h2 { color:#58384b; font-size:27px; }
+.room-description { color:#997e8d; font-size:12px; }
+.scene {
+  min-height:90px;
+  margin:19px 0 23px;
+  border:1px solid #f2d5e0;
+  border-radius:12px;
+  background:linear-gradient(110deg,#fff7fa,#fffafd);
+  padding:15px 17px;
+}
+.scene::before {
+  width:145px;height:145px;right:5%;top:-70px;
+  border-color:rgba(232,117,164,.17);
+  box-shadow:0 0 0 15px rgba(232,117,164,.035),0 0 0 30px rgba(232,117,164,.025);
+}
+.scene::after { background:linear-gradient(90deg,transparent,rgba(217,79,139,.22),transparent); }
+.scene-icon {
+  width:44px;height:44px;
+  border:1px solid #efc6d7;
+  border-radius:12px;
+  color:#d45d91;
+  background:#fff;
+  box-shadow:0 4px 12px rgba(196,60,123,.08);
+}
+.scene-label { color:#c16b91; }
+.scene-text { color:#79576a; font-size:12px; }
+.question-label { color:#c16b91; letter-spacing:.13em; }
+.question { color:#51374a; font-size:16px; line-height:1.75; margin-bottom:16px; }
+.options { grid-template-columns:1fr; gap:9px; }
+.option {
+  min-height:55px;
+  border:1px solid #eed7e1;
+  background:#fff;
+  color:#674b5c;
+  border-radius:11px;
+  padding:10px 14px;
+  box-shadow:0 2px 7px rgba(150,83,115,.035);
+}
+.option:hover:not(:disabled) {
+  border-color:#e58aad;
+  background:#fff5f9;
+  color:#9e3c6c;
+  transform:translateY(-1px);
+}
+.option:focus-visible,.icon-btn:focus-visible,.action-btn:focus-visible { outline:2px solid #d94f8b; }
+.option:disabled { opacity:.76; }
+.option-key {
+  width:27px;height:27px;
+  border-radius:50%;
+  border:1px solid #edcbd9;
+  background:#fff8fb;
+  color:#bd7393;
+}
+.option-text { font-size:12px; line-height:1.6; }
+.option.selected-correct { border-color:#8bc6a8; background:#f3fbf6; }
+.option.selected-correct .option-key { color:#fff; background:#64a982; border-color:#64a982; }
+.option.selected-wrong { border-color:#e18aa4; background:#fff2f5; }
+.option.selected-wrong .option-key { color:#fff; background:#d85c7e; border-color:#d85c7e; }
+.hint-row { margin-top:14px; }
+.hint-btn { color:#c05d89; font-size:11px; }
+.hint-btn:hover { color:#a83f70; }
+.hint-box {
+  color:#94617b;
+  background:#fff2f7;
+  border-left:3px solid #e875a4;
+  border-radius:0 8px 8px 0;
+}
+.feedback { border-radius:11px; padding:14px 15px; }
+.feedback.good { background:#f2fbf6; border:1px solid #cce9d8; color:#397d5d; }
+.feedback.bad { background:#fff2f5; border:1px solid #f0c5d2; color:#a74463; }
+.feedback-actions { color:#a35c7e; }
+.action-row { border-top:1px solid #f3e1e8; }
+.action-note { color:#ad91a0; }
+.action-btn {
+  border:1px solid #e9b5ca;
+  background:#fff5f9;
+  color:#a44772;
+  border-radius:999px;
+  padding:10px 17px;
+}
+.action-btn:hover { background:#ffeaf2; border-color:#df7da6; }
+.action-btn.primary {
+  background:linear-gradient(100deg,#ec8db2,#d94f8b);
+  border-color:#dc75a0;
+  color:#fff;
+  box-shadow:0 6px 15px rgba(217,79,139,.18);
+}
+.action-btn.primary:hover { filter:brightness(1.04); }
+.action-btn.danger { color:#a94c6c; border-color:#efc5d2; background:#fff5f7; }
+.complete-screen { min-height:460px; }
+.complete-emblem {
+  border:1px solid #e9a6c1;
+  color:#d45d91;
+  box-shadow:0 0 0 12px rgba(232,117,164,.06),0 0 45px rgba(217,79,139,.12);
+}
+.complete-screen h2 { color:#543548; }
+.complete-screen h2 span { color:#d45d91 !important; }
+.complete-screen p { color:#94788a; }
+.stat-box { border:1px solid #f0d4df; background:#fff7fa; border-radius:11px; }
+.stat-value { color:#d45d91; }
+.stat-label { color:#b18a9d; }
+footer { color:#ad91a0; }
+footer a { color:#c45b8a; }
+footer a:hover { color:#a83f70; }
+@media (max-width:850px) {
+  .layout { grid-template-columns:1fr; }
+  .room-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .room-item { display:flex; flex-direction:row; min-height:48px; justify-content:flex-start; }
+  .room-state { display:none; }
+}
+@media (max-width:560px) {
+  .shell { width:min(100% - 22px,820px); }
+  header { height:62px; }
+  .brand-mark { width:34px;height:34px; }
+  .brand-name { font-size:11px; }
+  .brand-sub { font-size:8px; }
+  .icon-btn { min-width:32px;height:32px;padding:0 9px;font-size:9px; }
+  main { padding:18px 0 30px; }
+  .hero { padding:22px 19px 19px; margin-bottom:13px; border-radius:15px; }
+  .hero-copy { font-size:12px; }
+  .mission-card { margin-top:15px; }
+  .sidebar { padding:15px 13px; }
+  .room-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .room-item { padding:7px; }
+  .room-title { font-size:9px; }
+  .panel-top { padding:0 14px; }
+  .room-content { padding:20px 16px 21px; }
+  .scene { padding:12px; }
+  .scene-icon { width:39px;height:39px;margin-right:10px; }
+  .question { font-size:15px; }
+  .option { min-height:52px; }
+  .action-row { align-items:flex-start; }
+  .action-row .action-btn { width:100%; }
+  footer { flex-direction:column; gap:4px; }
+  .complete-screen { min-height:430px; padding:38px 18px; }
+}
+
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <a class="brand" href="#" aria-label="PHYSICS 연구소 홈">
+      <div class="brand-mark"><span>PX</span></div>
+      <div><div class="brand-name">PHYSICS LAB</div><div class="brand-sub">RESEARCH FACILITY // 08</div></div>
+    </a>
+    <div class="header-right">
+      <span class="system-label">CONTAINMENT PROTOCOL ACTIVE</span>
+      <button class="icon-btn" id="soundBtn" type="button" aria-pressed="false" title="효과음 켜기 또는 끄기">♫ <span id="soundLabel">SOUND OFF</span></button>
+      <button class="icon-btn" id="resetBtn" type="button" title="처음부터 다시 시작">↺ <span>RESET</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">EMERGENCY ESCAPE PROGRAM</div>
+        <h1>PHYSICS <span class="accent">//</span><br>ESCAPE PROTOCOL</h1>
+        <p class="hero-copy">밤 11시 47분, 갑작스러운 전력 이상으로 물리 연구소의 비상문이 모두 잠겼다. 중앙 인공지능 ‘루미’는 주 출구를 열려면 8개 연구실에 흩어진 실험 데이터를 차례로 복구해야 한다고 알린다. 각 방의 물리학 문제를 해결해 단서를 모아라. 단, 오답을 선택하면 침입 방지 프로토콜이 작동해 복구한 데이터와 진행 상황이 모두 초기화된다.</p>
+      </div>
+      <div class="mission-card">
+        <div class="label">MISSION PROGRESS</div>
+        <div class="mission-big"><span id="completedCount">00</span> / 08</div>
+        <div class="mission-foot">복구한 실험 데이터</div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <aside class="sidebar">
+        <div class="side-heading"><span>8개 연구 구역</span><span class="live">SYSTEM LIVE</span></div>
+        <div class="progress-wrap">
+          <div class="progress-meta"><span>탈출 진행률</span><span id="progressText">0%</span></div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+        <div class="room-list" id="roomList" aria-label="연구실 진행 상황"></div>
+        <hr class="side-rule" />
+        <div class="rule-title">MISSION RULES</div>
+        <div class="rule-copy"><strong>01.</strong> 정답을 맞히면 실험 데이터 조각을 확보하고 다음 방으로 이동한다.<br><strong>02.</strong> 오답을 선택하면 보안 시스템이 초기화되어 첫 번째 방으로 돌아간다.<br><strong>03.</strong> 힌트는 자유롭게 확인할 수 있다. 총 8개의 데이터를 복구하면 탈출할 수 있다.</div>
+      </aside>
+
+      <section class="main-panel" aria-live="polite">
+        <div class="scanline"></div>
+        <div class="panel-top"><span class="panel-code" id="panelCode">SECURITY GATE // 01</span><span class="panel-status" id="panelStatus">LOCKED · AWAITING INPUT</span></div>
+        <div id="roomScreen" class="room-content">
+          <div class="room-kicker"><span id="roomNumber">ROOM 01</span><span class="tag" id="roomTag">과학의 기초</span></div>
+          <h2 id="roomTitle">측정 연구실</h2>
+          <p class="room-description" id="roomDescription">첫 번째 보안 구역이다. 측정 데이터를 분석해 잠금장치를 해제하라.</p>
+          <div class="scene">
+            <div class="scene-icon" id="sceneIcon" aria-hidden="true"></div>
+            <div class="scene-copy"><div class="scene-label">MISSION BRIEFING</div><div class="scene-text" id="sceneText"></div></div>
+          </div>
+          <div class="question-label">SECURITY QUESTION // SELECT ONE ANSWER</div>
+          <p class="question" id="questionText"></p>
+          <div class="options" id="options"></div>
+          <div class="hint-row"><button class="hint-btn" id="hintBtn" type="button">＋ 힌트 확인</button><span class="action-note">정답을 선택하면 즉시 판정됩니다.</span></div>
+          <div class="hint-box" id="hintBox"></div>
+          <div class="feedback" id="feedback" role="status"></div>
+          <div class="action-row"><span class="action-note" id="bottomNote">ACCESS LEVEL 01 · FIRST GATE</span><button class="action-btn danger" id="backToStartBtn" type="button">처음부터 다시 시작 ↺</button></div>
+        </div>
+        <div id="completeScreen" class="complete-screen">
+          <div class="complete-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.5 17 19 7.5"/></svg></div>
+          <div class="eyebrow">ALL SECURITY GATES CLEARED</div>
+          <h2>ESCAPE<br><span style="color:var(--green)">SUCCESSFUL</span></h2>
+          <p>마지막 데이터 조각이 복구되자 루미가 비상 전력을 연결하고 주 출구의 잠금을 해제했다. 8개 연구실에서 수집한 물리학 데이터를 바탕으로 연구소의 비상 시스템을 정상화하고 무사히 탈출했다.</p>
+          <div class="complete-stats"><div class="stat-box"><div class="stat-value">08 / 08</div><div class="stat-label">CLEARED ROOMS</div></div><div class="stat-box"><div class="stat-value" id="finalTime">00:00</div><div class="stat-label">ESCAPE TIME</div></div></div>
+          <button class="action-btn primary" id="playAgainBtn" type="button">다시 도전하기 ↻</button>
+        </div>
+      </section>
+    </section>
+    <footer><span>PHYSICS LAB // EDUCATIONAL ESCAPE PROJECT</span><span>문항 주제: 고등학교 통합과학1 관련 개념 · <a href="https://www.ice.go.kr" target="_blank" rel="noopener noreferrer">교육과정 참고</a></span></footer>
+  </main>
+</div>
+
+<script>
+(() => {
+  const rooms = [
+    {
+      title: '측정 연구실', tag: '과학의 기초', topic: '속력과 단위',
+      description: '첫 번째 방이다. 탐사 로봇의 이동 기록을 복구해 보안 단말기의 첫 번째 암호를 찾아라.',
+      scene: '루미의 통신 화면에 짧은 메시지가 나타난다. “첫 번째 데이터는 이동 기록에 있어요.” 로봇이 이동한 거리와 시간을 이용해 평균 속력을 계산하라.',
+      icon: 'measure',
+      question: '탐사 로봇이 180 m의 거리를 15초 동안 이동했다. 로봇의 평균 속력은 얼마인가?',
+      options: ['10 m/s', '12 m/s', '15 m/s', '20 m/s'], answer: 1,
+      hint: '평균 속력은 이동한 전체 거리를 걸린 시간으로 나누어 구한다.',
+      explanation: '평균 속력 = 이동 거리 ÷ 걸린 시간이다. 180 m ÷ 15 s = 12 m/s이다. 첫 번째 이동 데이터가 복구되었다.'
+    },
+    {
+      title: '빛 분석 연구실', tag: '물질과 규칙성', topic: '별빛의 스펙트럼',
+      description: '두 번째 구역은 우주 관측실과 연결되어 있다. 별빛에 기록된 원소 정보를 해독하라.',
+      scene: '관측 장치가 별빛을 여러 색의 선으로 나누었다. 루미는 이 선의 배열이 연구소가 추적하던 별의 구성 물질에 관한 단서라고 알려준다.',
+      icon: 'spectrum',
+      question: '천체에서 방출되는 빛의 스펙트럼을 분석하는 주된 이유는 무엇인가?',
+      options: ['천체를 구성하는 원소를 추론하기 위해', '천체의 정확한 나이를 바로 측정하기 위해', '천체까지의 거리를 항상 직접 측정하기 위해', '천체의 질량을 스펙트럼만으로 정확히 계산하기 위해'], answer: 0,
+      hint: '각 원소는 고유한 스펙트럼 특징을 가진다. 관측 결과를 실험실에서 확인한 원소의 스펙트럼과 비교해 보자.',
+      explanation: '원소마다 고유한 선스펙트럼이 나타난다. 천체의 스펙트럼을 알려진 원소의 스펙트럼과 비교하면 천체를 구성하는 물질을 추론할 수 있다. 두 번째 관측 데이터가 복구되었다.'
+    },
+    {
+      title: '중력 실험실', tag: '시스템과 상호작용', topic: '자유 낙하 운동',
+      description: '세 번째 방에서는 중력 실험이 중단된 상태다. 두 물체의 낙하 기록을 비교해 실험 장치를 다시 작동시켜라.',
+      scene: '같은 높이에 놓인 금속 구슬 두 개가 보인다. 하나는 가만히 놓고 다른 하나는 수평 방향으로 발사하는 실험이다. 공기 저항은 무시한다.',
+      icon: 'gravity',
+      question: '같은 높이에서 같은 순간에 하나는 자유 낙하시키고 다른 하나는 수평으로 던졌다. 두 물체가 바닥에 도달하는 시간은?',
+      options: ['자유 낙하한 물체가 먼저 도착한다.', '수평으로 던진 물체가 먼저 도착한다.', '두 물체가 동시에 도착한다.', '두 물체의 질량에 따라 달라진다.'], answer: 2,
+      hint: '수평 방향의 운동과 연직 방향의 운동을 나누어 생각하자. 바닥에 도달하는 시간은 연직 방향 운동과 관련 있다.',
+      explanation: '두 물체는 같은 높이에서 연직 방향으로 정지 상태에서 출발하고 같은 중력 가속도를 받는다. 따라서 공기 저항을 무시하면 동시에 바닥에 도착한다. 세 번째 실험 기록이 복구되었다.'
+    },
+    {
+      title: '위성 관측실', tag: '시스템과 상호작용', topic: '중력과 위성의 운동',
+      description: '네 번째 구역은 지구 관측 자료를 관리한다. 인공위성의 궤도를 유지하는 힘을 찾아라.',
+      scene: '지구 주위를 도는 인공위성의 궤도 데이터가 흐릿하게 표시된다. 루미는 위성의 운동 방향을 계속 바꾸는 힘을 알아내야 한다고 말한다.',
+      icon: 'satellite',
+      question: '인공위성이 지구 주위를 계속 돌 수 있는 원리로 가장 적절한 것은?',
+      options: ['우주 공간에는 중력이 작용하지 않기 때문이다.', '지구의 중력이 위성을 지구 중심 방향으로 끌어당기기 때문이다.', '위성은 엔진을 계속 작동시켜야만 궤도를 유지하기 때문이다.', '지구의 자기력이 위성을 궤도에 붙잡아 두기 때문이다.'], answer: 1,
+      hint: '위성의 운동 방향을 계속 바꾸어 궤도 운동을 하도록 하는 힘이 무엇인지 생각하자.',
+      explanation: '지구의 중력이 인공위성을 지구 중심 방향으로 끌어당긴다. 위성이 가진 접선 방향의 속도와 중력이 함께 작용해 궤도 운동이 나타난다. 네 번째 궤도 데이터가 복구되었다.'
+    },
+    {
+      title: '관성 연구실', tag: '시스템과 상호작용', topic: '관성과 운동 상태',
+      description: '다섯 번째 방의 탐사선 시뮬레이터가 멈춰 있다. 알짜힘과 운동 상태의 관계를 이용해 시뮬레이터를 복구하라.',
+      scene: '우주 공간에서 탐사선이 일정한 방향으로 움직이고 있다. 루미가 시뮬레이터의 알짜힘을 0으로 설정하자 화면에 다음 운동 상태를 입력하라는 문구가 나타난다.',
+      icon: 'inertia',
+      question: '운동하던 탐사선에 작용하는 알짜힘이 0이라면 탐사선의 운동 상태는 어떻게 되는가?',
+      options: ['속력이 점점 빨라진다.', '속력이 점점 느려진다.', '운동 방향이 계속 바뀐다.', '일정한 속력과 방향으로 운동한다.'], answer: 3,
+      hint: '물체에 작용하는 알짜힘이 0일 때 운동 상태가 어떻게 유지되는지 떠올려 보자.',
+      explanation: '물체에 작용하는 알짜힘이 0이면 정지한 물체는 계속 정지하고, 운동하는 물체는 일정한 속력과 방향으로 운동한다. 이를 관성 법칙이라고 한다. 다섯 번째 운동 데이터가 복구되었다.'
+    },
+    {
+      title: '힘과 가속도 연구실', tag: '시스템과 상호작용', topic: '힘과 가속도',
+      description: '여섯 번째 방에는 고장 난 운반 장치가 있다. 물체에 작용하는 알짜힘과 가속도의 관계를 계산하라.',
+      scene: '질량이 2 kg인 운반 장치에 수평 방향으로 6 N의 알짜힘이 작용한다. 루미는 가속도 값을 입력하면 장치를 다시 움직일 수 있다고 알려준다.',
+      icon: 'gravity',
+      question: '질량이 2 kg인 물체에 6 N의 알짜힘이 작용한다. 물체의 가속도는 얼마인가?',
+      options: ['2 m/s²', '3 m/s²', '6 m/s²', '12 m/s²'], answer: 1,
+      hint: '힘, 질량, 가속도 사이의 관계를 떠올려 보자. 가속도는 알짜힘이 클수록 커지고 질량이 클수록 작아진다.',
+      explanation: '뉴턴 운동 제2법칙에 따라 알짜힘은 질량과 가속도의 곱이다. 가속도 = 6 N ÷ 2 kg = 3 m/s²이다. 여섯 번째 장치 데이터가 복구되었다.'
+    },
+    {
+      title: '에너지 변환 연구실', tag: '시스템과 상호작용', topic: '역학적 에너지 보존',
+      description: '일곱 번째 방의 전력 공급 장치가 정지했다. 운동 에너지와 위치 에너지의 변화를 분석해 장치를 다시 가동하라.',
+      scene: '마찰이 없는 레일 위에서 작은 수레가 높은 지점에서 아래로 내려오고 있다. 루미는 수레가 낮은 지점에 도달할 때 에너지가 어떻게 바뀌는지 묻는다.',
+      icon: 'impact',
+      question: '마찰과 공기 저항이 없는 레일에서 수레가 높은 곳에서 낮은 곳으로 내려올 때 나타나는 에너지 변화로 옳은 것은?',
+      options: ['위치 에너지는 증가하고 운동 에너지는 감소한다.', '위치 에너지와 운동 에너지가 모두 감소한다.', '위치 에너지는 감소하고 운동 에너지는 증가한다.', '위치 에너지와 운동 에너지가 모두 증가한다.'], answer: 2,
+      hint: '높이가 낮아질수록 중력에 의한 위치 에너지는 어떻게 될까? 수레의 속력 변화도 함께 생각하자.',
+      explanation: '수레가 낮은 곳으로 내려오면 위치 에너지는 감소하고 속력이 커지므로 운동 에너지는 증가한다. 마찰이 없으면 두 에너지의 합인 역학적 에너지는 보존된다. 일곱 번째 에너지 데이터가 복구되었다.'
+    },
+    {
+      title: '충격량 제어실', tag: '시스템과 상호작용', topic: '충격량과 운동량',
+      description: '마지막 여덟 번째 방이다. 충돌 안전장치의 계산을 마치면 주 출구를 열 수 있다.',
+      scene: '최종 출구 앞에는 충돌 실험 기록이 표시되어 있다. 운동량 변화량은 12 kg·m/s, 충돌 시간은 0.4초다. 루미가 마지막 암호를 기다리고 있다.',
+      icon: 'impact',
+      question: '물체의 운동량 변화량이 12 kg·m/s이고 충돌 시간이 0.4초라면, 물체가 받은 평균 힘의 크기는 얼마인가?',
+      options: ['12 N', '24 N', '30 N', '48 N'], answer: 2,
+      hint: '충격량은 운동량 변화량과 같고, 평균 힘에 충돌 시간을 곱해 구할 수 있다.',
+      explanation: '충격량 = 평균 힘 × 충돌 시간 = 운동량 변화량이다. 평균 힘 = 12 kg·m/s ÷ 0.4 s = 30 N이다. 에어백처럼 충돌 시간을 늘리는 장치는 같은 운동량 변화에서 평균 힘을 줄이는 데 도움을 준다. 여덟 번째 데이터가 복구되었다. 주 출구가 개방된다.'
+    }
+  ];
+
+  const icons = {
+    measure: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 19 19 4l2 2L6 21H4z"/><path d="m13 8 3 3M10 11l2 2M7 14l3 3"/></svg>',
+    spectrum: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 5v14M7 8v8M11 3v18M15 7v10M19 5v14M22 9v6"/></svg>',
+    gravity: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v5m0 0 2.5-2.5M12 8.5 9.5 6M12 8.5v12"/></svg>',
+    satellite: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-35 12 12)"/><path d="m4 17-2 2m18-14 2-2"/></svg>',
+    inertia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 12h5m0 0-2-2m2 2-2 2M16 12h5m-5 0 2-2m-2 2 2 2"/><rect x="9" y="7" width="6" height="10" rx="1"/></svg>',
+    impact: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 12h5m0 0-2-2m2 2-2 2M21 12h-5m0 0 2-2m-2 2 2 2"/><path d="M10 6h4v12h-4z"/><path d="M12 2v2m0 16v2"/></svg>'
+  };
+
+  const $ = (id) => document.getElementById(id);
+  let current = 0;
+  let completed = 0;
+  let locked = false;
+  let failTimer = null;
+  let failCountdown = null;
+  let advanceTimer = null;
+  let startedAt = Date.now();
+  let soundOn = false;
+  let audioContext = null;
+
+  function formatTime(ms) {
+    const total = Math.floor(ms / 1000);
+    const min = String(Math.floor(total / 60)).padStart(2, '0');
+    const sec = String(total % 60).padStart(2, '0');
+    return `${min}:${sec}`;
+  }
+  function playTone(kind) {
+    if (!soundOn) return;
+    try {
+      audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+      if (audioContext.state === 'suspended') audioContext.resume();
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc.connect(gain); gain.connect(audioContext.destination);
+      const now = audioContext.currentTime;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(kind === 'success' ? 660 : 180, now);
+      if (kind === 'success') osc.frequency.exponentialRampToValueAtTime(990, now + .16);
+      gain.gain.setValueAtTime(.0001, now);
+      gain.gain.exponentialRampToValueAtTime(.06, now + .02);
+      gain.gain.exponentialRampToValueAtTime(.0001, now + .24);
+      osc.start(now); osc.stop(now + .25);
+    } catch (_) { /* 효과음이 지원되지 않는 브라우저에서는 조용히 진행 */ }
+  }
+  function renderSidebar() {
+    $('roomList').innerHTML = rooms.map((room, i) => {
+      const state = i < completed ? 'done' : i === current && completed < rooms.length ? 'active' : '';
+      const stateText = i < completed ? 'CLEAR' : i === current && completed < rooms.length ? 'ACTIVE' : 'LOCKED';
+      const num = i < completed ? '✓' : String(i + 1).padStart(2, '0');
+      return `<div class="room-item ${state}"><div class="room-num">${num}</div><div><div class="room-title">${room.title}</div><div class="room-sub">${room.topic}</div></div><div class="room-state">${stateText}</div></div>`;
+    }).join('');
+    $('completedCount').textContent = String(completed).padStart(2, '0');
+    $('progressText').textContent = `${Math.round((completed / rooms.length) * 100)}%`;
+    $('progressFill').style.width = `${(completed / rooms.length) * 100}%`;
+  }
+  function renderRoom() {
+    const room = rooms[current];
+    locked = false;
+    $('completeScreen').classList.remove('show');
+    $('roomScreen').style.display = 'block';
+    $('panelCode').textContent = `SECURITY GATE // ${String(current + 1).padStart(2, '0')}`;
+    $('panelStatus').textContent = 'LOCKED · AWAITING INPUT';
+    $('roomNumber').textContent = `ROOM ${String(current + 1).padStart(2, '0')}`;
+    $('roomTag').textContent = room.tag;
+    $('roomTitle').textContent = room.title;
+    $('roomDescription').textContent = room.description;
+    $('sceneText').textContent = room.scene;
+    $('sceneIcon').innerHTML = icons[room.icon];
+    $('questionText').textContent = room.question;
+    $('options').innerHTML = room.options.map((opt, i) => `<button class="option" type="button" data-index="${i}"><span class="option-key">${String.fromCharCode(65 + i)}</span><span class="option-text">${opt}</span></button>`).join('');
+    $('options').querySelectorAll('.option').forEach(btn => btn.addEventListener('click', () => chooseAnswer(Number(btn.dataset.index))));
+    $('hintBox').textContent = room.hint;
+    $('hintBox').classList.remove('show');
+    $('hintBtn').textContent = '＋ 힌트 확인';
+    $('hintBtn').disabled = false;
+    $('feedback').className = 'feedback';
+    $('feedback').innerHTML = '';
+    $('bottomNote').textContent = `ACCESS LEVEL ${String(current + 1).padStart(2, '0')} · ${current === rooms.length - 1 ? 'FINAL GATE' : 'NEXT GATE LOCKED'}`;
+    $('hintBtn').onclick = () => {
+      const box = $('hintBox');
+      const show = !box.classList.contains('show');
+      box.classList.toggle('show', show);
+      $('hintBtn').textContent = show ? '－ 힌트 닫기' : '＋ 힌트 확인';
+    };
+    renderSidebar();
+  }
+  function chooseAnswer(index) {
+    if (locked) return;
+    locked = true;
+    const room = rooms[current];
+    const buttons = [...$('options').querySelectorAll('.option')];
+    buttons.forEach(btn => btn.disabled = true);
+    const feedback = $('feedback');
+    if (index === room.answer) {
+      buttons[index].classList.add('selected-correct');
+      completed = current + 1;
+      playTone('success');
+      $('panelStatus').textContent = 'VERIFIED · GATE UNLOCKED';
+      feedback.className = 'feedback good show';
+      feedback.innerHTML = `<div class="feedback-title">ACCESS GRANTED · 정답입니다.</div><div class="feedback-detail">${room.explanation}</div><div class="feedback-actions"><span id="advanceNote">${current === rooms.length - 1 ? '최종 출구가 개방됩니다.' : '3초 후 다음 연구실로 자동 이동합니다.'}</span><button class="action-btn primary" id="nextBtn" type="button">${current === rooms.length - 1 ? '탈출 완료' : '바로 이동'} →</button></div>`;
+      renderSidebar();
+      const advance = () => {
+        if (advanceTimer) clearTimeout(advanceTimer);
+        advanceTimer = null;
+        if (current === rooms.length - 1) showComplete();
+        else { current += 1; renderRoom(); }
+      };
+      $('nextBtn').addEventListener('click', advance);
+      advanceTimer = setTimeout(advance, 3200);
+    } else {
+      buttons[index].classList.add('selected-wrong');
+      playTone('failure');
+      $('panelStatus').textContent = 'BREACH DETECTED · RESETTING';
+      feedback.className = 'feedback bad show';
+      feedback.innerHTML = `<div class="feedback-title">ACCESS DENIED · 오답입니다.</div><div class="feedback-detail">${room.explanation}</div><div class="feedback-actions"><span>보안 실패: 진행 상황이 모두 초기화됩니다.</span><strong id="resetCountdown">3초 후 초기화</strong></div>`;
+      let seconds = 3;
+      failCountdown = setInterval(() => {
+        seconds -= 1;
+        const el = $('resetCountdown');
+        if (el) el.textContent = seconds > 0 ? `${seconds}초 후 초기화` : '초기화 중…';
+      }, 1000);
+      failTimer = setTimeout(() => {
+        clearInterval(failCountdown);
+        resetGame(true);
+      }, 3100);
+    }
+  }
+  function showComplete() {
+    $('roomScreen').style.display = 'none';
+    $('completeScreen').classList.add('show');
+    $('panelCode').textContent = 'FINAL SYSTEM // DEACTIVATED';
+    $('panelStatus').textContent = 'MISSION COMPLETE';
+    $('finalTime').textContent = formatTime(Date.now() - startedAt);
+    renderSidebar();
+  }
+  function resetGame(showMessage = false) {
+    if (failTimer) clearTimeout(failTimer);
+    if (failCountdown) clearInterval(failCountdown);
+    if (advanceTimer) clearTimeout(advanceTimer);
+    failTimer = failCountdown = advanceTimer = null;
+    current = 0;
+    completed = 0;
+    startedAt = Date.now();
+    renderRoom();
+    if (showMessage) {
+      const feedback = $('feedback');
+      feedback.className = 'feedback bad show';
+      feedback.innerHTML = '<div class="feedback-title">SYSTEM RESET · 처음으로 돌아왔습니다.</div><div class="feedback-detail">모든 잠금장치가 다시 설정되었습니다. 첫 번째 연구실부터 다시 도전하세요.</div>';
+      $('panelStatus').textContent = 'RESET COMPLETE · GATE 01';
+      setTimeout(() => { if (current === 0 && completed === 0) { $('feedback').className = 'feedback'; $('feedback').innerHTML = ''; $('panelStatus').textContent = 'LOCKED · AWAITING INPUT'; } }, 2600);
+    }
+  }
+  $('resetBtn').addEventListener('click', () => resetGame(false));
+  $('backToStartBtn').addEventListener('click', () => resetGame(false));
+  $('playAgainBtn').addEventListener('click', () => resetGame(false));
+  $('soundBtn').addEventListener('click', () => {
+    soundOn = !soundOn;
+    $('soundBtn').setAttribute('aria-pressed', String(soundOn));
+    $('soundLabel').textContent = soundOn ? 'SOUND ON' : 'SOUND OFF';
+    if (soundOn) playTone('success');
+  });
+  renderRoom();
+})();
+</script>
+</body>
+</html>
