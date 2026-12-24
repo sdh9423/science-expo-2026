@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>숲 속 던전 픽셀 방탈출 - 산과 염기의 활용</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Courier New", "Malgun Gothic", monospace;
+      background: #e8edf5;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px;
+      gap: 10px;
+    }
+    .panel {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .title {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #1e293b;
+    }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .status-label {
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: #0f766e;
+    }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+      background: #f1f5f9;
+      color: #0f172a;
+      transition: background 0.15s;
+    }
+    button:hover:not(:disabled) { background: #e2e8f0; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .main-area {
+      display: flex;
+      gap: 10px;
+      flex: 1;
+      min-height: 500px;
+    }
+    .left-panel {
+      flex: 1;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      min-height: 470px;
+      border: 2px solid #94a3b8;
+      background: #f8fafc;
+      display: block;
+      image-rendering: pixelated;
+    }
+    .right-panel {
+      width: 420px;
+      max-width: 100%;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .section-title {
+      font-size: 1rem;
+      font-weight: bold;
+      color: #1e293b;
+    }
+    .vial-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .vial-btn {
+      flex: 1;
+      min-width: 56px;
+      font-weight: bold;
+      background: #f8fafc;
+    }
+    .vial-btn.active {
+      border-width: 2px;
+      border-color: #334155;
+      background: #e2e8f0;
+    }
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid #475569;
+      padding: 12px;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      min-height: 190px;
+    }
+    .puzzle-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .puzzle-box.open { display: flex; }
+    .hint-banner {
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 0.8rem;
+      font-weight: bold;
+      padding: 6px 8px;
+      border-radius: 4px;
+    }
+    .puzzle-prompt {
+      background: #f8fafc;
+      border: 1px solid #475569;
+      padding: 10px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      min-height: 110px;
+    }
+    .answer-row {
+      display: flex;
+      gap: 8px;
+    }
+    .answer-row input {
+      flex: 1;
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 6px 10px;
+      border: 2px solid #0f172a;
+      border-radius: 4px;
+    }
+    .submit-btn {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0369a1;
+      font-weight: bold;
+      padding: 6px 14px;
+    }
+    .submit-btn:hover:not(:disabled) { background: #0369a1; }
+    .feedback-bar {
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      color: #1e293b;
+      font-weight: 500;
+    }
+    .controls-hint {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    @media (max-width: 960px) {
+      .main-area { flex-direction: column; }
+      .right-panel { width: 100%; }
+      canvas { min-height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="panel top-bar">
+    <div class="title">숲 속 던전 픽셀 방탈출 - 산과 염기의 활용</div>
+    <div class="top-right">
+      <div id="statusLabel" class="status-label">열쇠: [방1열쇠(X)] [방2열쇠(X)] [방3열쇠(X)]</div>
+      <button id="fullscreenBtn" type="button">전체화면 토글 (F11)</button>
+    </div>
+  </div>
+
+  <div class="main-area">
+    <div class="panel left-panel">
+      <canvas id="gameCanvas" width="760" height="470"></canvas>
+    </div>
+
+    <div class="panel right-panel">
+      <div class="section-title">[탐험 노트 - 시약 관찰]</div>
+      <div id="vialRow" class="vial-row"></div>
+      <div id="vialInfo" class="info-box"></div>
+
+      <div id="puzzleBox" class="puzzle-box">
+        <div class="section-title">[탁자 문제 창]</div>
+        <div class="hint-banner">[문제를 푼 후 플레이어가 움직이지 않는다면 한/영 키를 눌러주세요]</div>
+        <div id="puzzlePrompt" class="puzzle-prompt"></div>
+        <div class="answer-row">
+          <input id="answerInput" type="text" placeholder="단답 입력..." autocomplete="off" />
+          <button id="submitBtn" class="submit-btn" type="button">정답 제출</button>
+        </div>
+      </div>
+
+      <div class="controls-hint">
+        이동: WASD 또는 방향키 | 상호작용: E | 전체화면: F11 (해제: Esc)
+      </div>
+    </div>
+  </div>
+
+  <div id="feedbackLabel" class="panel feedback-bar">
+    숲 속에서 던전 입구를 찾았습니다. WASD로 이동해 던전 문 앞에서 [E]를 눌러 들어가세요.
+  </div>
+
+  <script>
+    const VIALS = [
+      {
+        name: "이슬 과즙 (산성)",
+        category: "산성",
+        litmus_red: "변화 없음",
+        litmus_blue: "붉은색",
+        phenolphthalein: "무색",
+        btb: "노란색",
+        inscription: "레몬·식초처럼 신맛을 내며 음식의 비린내를 줄이는 데 쓰인다.",
+        color: "#d97706",
+      },
+      {
+        name: "잿물 비약 (염기성)",
+        category: "염기성",
+        litmus_red: "푸른색",
+        litmus_blue: "변화 없음",
+        phenolphthalein: "붉은색",
+        btb: "파란색",
+        inscription: "산성 토양이나 산성 물질을 중화할 때 활용되는 액성이다.",
+        color: "#2563eb",
+      },
+      {
+        name: "숲의 샘물 (중성)",
+        category: "중성",
+        litmus_red: "변화 없음",
+        litmus_blue: "변화 없음",
+        phenolphthalein: "무색",
+        btb: "초록색",
+        inscription: "산성도 염기성도 아닌 중성(pH 7) 물이다.",
+        color: "#16a34a",
+      },
+      {
+        name: "산성 광천수 (산성)",
+        category: "산성",
+        litmus_red: "변화 없음",
+        litmus_blue: "붉은색",
+        phenolphthalein: "무색",
+        btb: "노란색",
+        inscription: "수소 이온을 내놓는 산성 용액이다.",
+        color: "#ea580c",
+      },
+      {
+        name: "석회암 샘물 (염기성)",
+        category: "염기성",
+        litmus_red: "푸른색",
+        litmus_blue: "변화 없음",
+        phenolphthalein: "붉은색",
+        btb: "파란색",
+        inscription: "수산화 이온을 지닌 염기성 용액이다.",
+        color: "#4f46e5",
+      },
+    ];
+
+    const PUZZLES = [
+      {
+        prompt: "[방 1 탁자 문제]\n산성화된 토양을 중화하여 농작물이 자라기 알맞게 만들 때 활용하는 물질의 액성은 무엇인가요? (단답)",
+        answers: new Set(["염기성"]),
+      },
+      {
+        prompt: "[방 2 탁자 문제]\n벌에 쏘였을 때 벌독의 산성 성분을 중화하기 위해 바르는 물질의 액성은 무엇인가요? (단답)",
+        answers: new Set(["염기성"]),
+      },
+      {
+        prompt: "[방 3 탁자 문제]\n생선 요리의 염기성 비린내 성분을 산성으로 중화해 없앨 때 흔히 뿌리는 과즙 이름은 무엇인가요? (단답)",
+        answers: new Set(["레몬즙"]),
+      },
+    ];
+
+    const EXPLORER_SPRITE = [
+      "....RRRR....",
+      "...RRRRRR...",
+      "..RRRRRRRR..",
+      "...SSSSSS...",
+      "...S#SS#S...",
+      "...SSSSSS...",
+      "....BBBB....",
+      "..TBBBBBBT..",
+      "..T.BBBB.T..",
+      "....BBBB....",
+      "...LL..LL...",
+      "...PP..PP...",
+    ];
+
+    const EXPLORER_PALETTE = {
+      R: "#b45309",
+      S: "#fde68a",
+      "#": "#111827",
+      B: "#0d9488",
+      T: "#92400e",
+      L: "#334155",
+      P: "#78350f",
+    };
+
+    const CODE_KEY_MAP = {
+      KeyW: "w",
+      KeyA: "a",
+      KeyS: "s",
+      KeyD: "d",
+      KeyE: "e",
+      ArrowUp: "up",
+      ArrowDown: "down",
+      ArrowLeft: "left",
+      ArrowRight: "right",
+    };
+
+    class SoundEffects {
+      constructor() {
+        this.ctx = null;
+        this.patterns = {
+          torch: [[440, 70], [660, 110]],
+          door: [[330, 60], [440, 80]],
+          open_puzzle: [[520, 60]],
+          correct: [[587, 75], [784, 75], [1046, 140]],
+          wrong: [[240, 140], [190, 180]],
+          door_spawn: [[392, 70], [523, 70], [659, 70], [784, 150]],
+          escape: [[523, 80], [659, 80], [784, 80], [1046, 220]],
+        };
+      }
+      play(name) {
+        const tones = this.patterns[name];
+        if (!tones) return;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === "suspended") this.ctx.resume();
+          let offset = this.ctx.currentTime;
+          for (const [freq, ms] of tones) {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(freq, offset);
+            gain.gain.setValueAtTime(0.04, offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, offset + ms / 1000);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(offset);
+            osc.stop(offset + ms / 1000);
+            offset += ms / 1000 + 0.015;
+          }
+        } catch (e) {}
+      }
+    }
+
+    const sfx = new SoundEffects();
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const statusLabel = document.getElementById("statusLabel");
+    const feedbackLabel = document.getElementById("feedbackLabel");
+    const vialRow = document.getElementById("vialRow");
+    const vialInfo = document.getElementById("vialInfo");
+    const puzzleBox = document.getElementById("puzzleBox");
+    const puzzlePrompt = document.getElementById("puzzlePrompt");
+    const answerInput = document.getElementById("answerInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+
+    const state = {
+      torchLit: false,
+      brightness: 0.0,
+      zone: "forest",
+      solved: [false, false, false],
+      keys: [false, false, false],
+      exitDoorSpawned: false,
+      escaped: false,
+      keyBannerText: "",
+      keyBannerUntil: 0,
+      tablePuzzleOpen: false,
+      playerX: 140,
+      playerY: 330,
+      playerSpeed: 6.5,
+      pressedKeys: new Set(),
+      particles: [],
+      bgCache: new Map(),
+    };
+
+    function blendHex(darkHex, brightHex, t) {
+      t = Math.max(0, Math.min(1, t));
+      const d = [
+        parseInt(darkHex.slice(1, 3), 16),
+        parseInt(darkHex.slice(3, 5), 16),
+        parseInt(darkHex.slice(5, 7), 16),
+      ];
+      const b = [
+        parseInt(brightHex.slice(1, 3), 16),
+        parseInt(brightHex.slice(3, 5), 16),
+        parseInt(brightHex.slice(5, 7), 16),
+      ];
+      const m = d.map((v, i) => Math.round(v + (b[i] - v) * t));
+      return "#" + m.map((v) => v.toString(16).padStart(2, "0")).join("");
+    }
+
+    function getObjects() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const floorTop = Math.floor(h * 0.42);
+      return {
+        dungeon_gate: [w - 150, floorTop - 80, w - 85, floorTop + 10],
+        torch: [75, floorTop - 45, 115, floorTop + 10],
+        door_room1: [Math.floor(w * 0.25), floorTop - 75, Math.floor(w * 0.25) + 54, floorTop + 10],
+        door_room2: [Math.floor(w * 0.52), floorTop - 75, Math.floor(w * 0.52) + 54, floorTop + 10],
+        door_room3: [Math.floor(w * 0.78), floorTop - 75, Math.floor(w * 0.78) + 54, floorTop + 10],
+        back_to_hall: [70, floorTop + 10, 130, floorTop + 70],
+        table: [Math.floor(w * 0.50) - 45, floorTop + 85, Math.floor(w * 0.50) + 45, floorTop + 135],
+        exit_door: [w - 68, floorTop - 30, w - 12, floorTop + 75],
+      };
+    }
+
+    function isNear(rect, margin = 55) {
+      const px = state.playerX + 18;
+      const py = state.playerY + 18;
+      const [x1, y1, x2, y2] = rect;
+      return x1 - margin <= px && px <= x2 + margin && y1 - margin <= py && py <= y2 + margin;
+    }
+
+    function effectiveBrightness() {
+      if (state.zone === "forest") return 1.0;
+      if (!state.torchLit || state.brightness <= 0) return 0.0;
+      const objs = getObjects();
+      const [tx1, ty1, tx2, ty2] = objs.torch;
+      const tx = (tx1 + tx2) / 2;
+      const ty = (ty1 + ty2) / 2;
+      const px = state.playerX + 18;
+      const py = state.playerY + 18;
+      const dist = Math.hypot(px - tx, py - ty);
+      const maxReach = Math.max(canvas.width * 0.85, 520);
+      const falloff = Math.max(0.18, 1.0 - (dist / maxReach) * 0.82);
+      return Math.max(0, Math.min(1, state.brightness * falloff));
+    }
+
+    function setFeedback(text) {
+      feedbackLabel.textContent = text;
+    }
+
+    function updateStatusBar() {
+      const k1 = state.keys[0] ? "방1열쇠(O)" : "방1열쇠(X)";
+      const k2 = state.keys[1] ? "방2열쇠(O)" : "방2열쇠(X)";
+      const k3 = state.keys[2] ? "방3열쇠(O)" : "방3열쇠(X)";
+      const endTxt = state.escaped ? " | 탈출 완료!" : "";
+      statusLabel.textContent = `열쇠: [${k1}] [${k2}] [${k3}]${endTxt}`;
+    }
+
+    function selectVial(index) {
+      const v = VIALS[index];
+      vialInfo.textContent =
+        `[${v.name}]\n` +
+        `붉은 리트머스 : ${v.litmus_red}\n` +
+        `푸른 리트머스 : ${v.litmus_blue}\n` +
+        `페놀프탈레인  : ${v.phenolphthalein}\n` +
+        `BTB 용액      : ${v.btb}\n` +
+        `탐험 노트     : ${v.inscription}`;
+      Array.from(vialRow.children).forEach((btn, i) => {
+        btn.classList.toggle("active", i === index);
+      });
+    }
+
+    VIALS.forEach((v, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "vial-btn";
+      btn.textContent = `병${idx + 1}`;
+      btn.style.color = v.color;
+      btn.addEventListener("click", () => selectVial(idx));
+      vialRow.appendChild(btn);
+    });
+    selectVial(0);
+
+    function openTablePuzzlePanel() {
+      state.tablePuzzleOpen = true;
+      const roomIdx = { room1: 0, room2: 1, room3: 2 }[state.zone];
+      let prompt = PUZZLES[roomIdx].prompt;
+      if (state.solved[roomIdx]) {
+        prompt = `방 ${roomIdx + 1} 탁자 문제는 이미 해결했습니다! 열쇠를 획득했습니다.`;
+      }
+      puzzlePrompt.textContent = prompt;
+      puzzleBox.classList.add("open");
+      answerInput.value = "";
+      answerInput.disabled = false;
+      submitBtn.disabled = false;
+      answerInput.focus();
+      sfx.play("open_puzzle");
+    }
+
+    function closePuzzleAndEnableMovement() {
+      state.tablePuzzleOpen = false;
+      state.pressedKeys.clear();
+      answerInput.value = "";
+      answerInput.disabled = true;
+      submitBtn.disabled = true;
+      puzzleBox.classList.remove("open");
+      answerInput.blur();
+    }
+
+    function spawnWallVibrationParticles() {
+      const w = canvas.width;
+      const floorTop = Math.floor(canvas.height * 0.42);
+      const colors = ["#38bdf8", "#fbbf24", "#34d399", "#f472b6", "#ffffff"];
+      for (let i = 0; i < 50; i++) {
+        state.particles.push({
+          x: w - 42 + (Math.random() * 28 - 14),
+          y: floorTop - 35 + Math.random() * 120,
+          vx: -1.0 - Math.random() * 3.8,
+          vy: Math.random() * 6.4 - 3.2,
+          life: 20 + Math.floor(Math.random() * 21),
+          color: colors[Math.floor(Math.random() * colors.length)],
+        });
+      }
+    }
+
+    function enterRoom(roomIdx, roomZone) {
+      state.zone = roomZone;
+      state.playerX = 120;
+      state.playerY = 330;
+      closePuzzleAndEnableMovement();
+      sfx.play("door");
+      setFeedback(`방 ${roomIdx + 1}에 들어왔습니다. 탁자 근처로 이동해 [E]를 누르면 문제가 나타납니다.`);
+    }
+
+    function interactWithE() {
+      const objs = getObjects();
+      if (state.zone === "forest") {
+        if (isNear(objs.dungeon_gate)) {
+          state.zone = "hall";
+          state.playerX = 140;
+          state.playerY = 330;
+          closePuzzleAndEnableMovement();
+          sfx.play("door");
+          setFeedback("던전 안으로 들어왔습니다! 왼쪽 꺼진 횃불 근처에서 [E]를 눌러 주위를 밝히세요.");
+          return;
+        }
+      } else if (state.zone === "hall") {
+        if (isNear(objs.torch)) {
+          if (!state.torchLit) {
+            state.torchLit = true;
+            sfx.play("torch");
+            setFeedback("던전 횃불이 켜졌습니다! 횃불 근처가 밝아지고 멀어지면 어두워집니다.");
+          } else {
+            setFeedback("횃불이 켜져 있습니다. 방 1 문 앞으로 이동해 [E]를 누르세요.");
+          }
+          return;
+        }
+        if (!state.torchLit || state.brightness < 0.85) {
+          if (
+            isNear(objs.door_room1) ||
+            isNear(objs.door_room2) ||
+            isNear(objs.door_room3) ||
+            (state.exitDoorSpawned && isNear(objs.exit_door))
+          ) {
+            setFeedback("너무 어둡습니다! 먼저 던전 안 횃불 근처에서 [E]를 눌러 밝기를 올리세요.");
+            return;
+          }
+        }
+        if (isNear(objs.door_room1)) {
+          enterRoom(0, "room1");
+          return;
+        }
+        if (isNear(objs.door_room2)) {
+          if (!state.keys[0]) {
+            setFeedback("방 2 문이 잠겨 있습니다! 방 1 탁자 문제를 풀고 [방 1 열쇠]를 얻으세요.");
+            return;
+          }
+          enterRoom(1, "room2");
+          return;
+        }
+        if (isNear(objs.door_room3)) {
+          if (!state.keys[1]) {
+            setFeedback("방 3 문이 잠겨 있습니다! 방 2 탁자 문제를 풀고 [방 2 열쇠]를 얻으세요.");
+            return;
+          }
+          enterRoom(2, "room3");
+          return;
+        }
+        if (state.exitDoorSpawned && isNear(objs.exit_door)) {
+          if (state.keys[2]) {
+            state.escaped = true;
+            updateStatusBar();
+            sfx.play("escape");
+            drawScene();
+            setTimeout(() => {
+              alert(
+                "던전 탈출 엔딩!\n\n축하합니다!\n던전 횃불을 밝히고 세 방의 산·염기 활용 퍼즐을 모두 풀어\n오른쪽 벽에 열린 출구 문으로 무사히 탈출했습니다!"
+              );
+            }, 50);
+            setFeedback("탈출 엔딩 달성! 획득한 열쇠로 출구 문을 열고 숲 속 밖으로 탈출했습니다.");
+          } else {
+            setFeedback("출구 문에는 [방 3 열쇠]가 필요합니다.");
+          }
+          return;
+        }
+      } else if (["room1", "room2", "room3"].includes(state.zone)) {
+        if (isNear(objs.table)) {
+          openTablePuzzlePanel();
+          setFeedback("탁자 문제가 나타났습니다! 단답을 입력하고 Enter 또는 '정답 제출'을 누르세요.");
+          return;
+        }
+        if (isNear(objs.back_to_hall)) {
+          state.zone = "hall";
+          state.playerX = 240;
+          state.playerY = 330;
+          closePuzzleAndEnableMovement();
+          if (state.solved[2] && !state.exitDoorSpawned) {
+            state.exitDoorSpawned = true;
+            spawnWallVibrationParticles();
+            sfx.play("door_spawn");
+            setFeedback("방 3을 마치고 밖으로 나왔습니다! 오른쪽 벽에서 진동 파티클과 함께 출구 문이 생겼습니다!");
+          } else {
+            sfx.play("door");
+            setFeedback("던전 홀로 나왔습니다.");
+          }
+          return;
+        }
+      }
+      setFeedback("근처에 상호작용할 대상이 없습니다. WASD로 이동해 대상 가까이 가세요.");
+    }
+
+    function submitAnswer() {
+      if (!state.tablePuzzleOpen) return;
+      const userAns = answerInput.value.trim();
+      if (!userAns) return;
+      const roomIdx = { room1: 0, room2: 1, room3: 2 }[state.zone];
+      if (state.solved[roomIdx]) {
+        closePuzzleAndEnableMovement();
+        return;
+      }
+      if (PUZZLES[roomIdx].answers.has(userAns)) {
+        state.solved[roomIdx] = true;
+        state.keys[roomIdx] = true;
+        state.keyBannerText = `방 ${roomIdx + 1} 열쇠 획득!`;
+        state.keyBannerUntil = performance.now() + 5000;
+        updateStatusBar();
+        closePuzzleAndEnableMovement();
+        sfx.play("correct");
+        if (roomIdx < 2) {
+          setFeedback(`정답! [${state.keyBannerText}] 문제 창이 닫혔고 WASD로 바로 움직일 수 있습니다.`);
+        } else {
+          setFeedback(`정답! [${state.keyBannerText}] 문제 창이 닫혔고 WASD로 방 밖으로 나갈 수 있습니다.`);
+        }
+      } else {
+        sfx.play("wrong");
+        setFeedback("오답입니다. 오른쪽 탐험 노트(병1~병5)와 산·염기 활용을 다시 생각해 보세요.");
+        answerInput.value = "";
+        answerInput.focus();
+      }
+    }
+
+    submitBtn.addEventListener("click", submitAnswer);
+    answerInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitAnswer();
+      }
+    });
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+    fullscreenBtn.addEventListener("click", toggleFullscreen);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "F11") {
+        e.preventDefault();
+        toggleFullscreen();
+        return;
+      }
+      if (state.tablePuzzleOpen && document.activeElement === answerInput) {
+        return;
+      }
+      const key = CODE_KEY_MAP[e.code] || "";
+      if (["w", "a", "s", "d", "up", "down", "left", "right"].includes(key)) {
+        e.preventDefault();
+        state.pressedKeys.add(key);
+      } else if (key === "e") {
+        e.preventDefault();
+        interactWithE();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      const key = CODE_KEY_MAP[e.code] || "";
+      if (key) state.pressedKeys.delete(key);
+    });
+
+    function seededRandom(seed) {
+      let s = seed;
+      return () => {
+        s = (s * 1664525 + 1013904223) % 4294967296;
+        return s / 4294967296;
+      };
+    }
+
+    function getBackgroundCanvas(mode, w, h, wallBottom, b) {
+      const level = Math.round(Math.max(0, Math.min(1, b)) * 10);
+      const key = `${mode}_${w}x${h}_${level}`;
+      if (state.bgCache.has(key)) return state.bgCache.get(key);
+
+      const off = document.createElement("canvas");
+      off.width = w;
+      off.height = h;
+      const octx = off.getContext("2d");
+      const qB = level / 10;
+      const rand = seededRandom(mode === "dungeon" ? 101 : 303);
+
+      if (mode === "forest") {
+        octx.fillStyle = "#bbf7d0";
+        octx.fillRect(0, 0, w, wallBottom);
+        for (let y = wallBottom; y < h; y += 24) {
+          for (let x = 0; x < w; x += 48) {
+            octx.fillStyle = ((Math.floor(x / 48) + Math.floor(y / 24)) % 2 === 0) ? "#dcfce7" : "#bbf7d0";
+            octx.fillRect(x, y, 48, 24);
+          }
+        }
+      } else {
+        const stoneBase = blendHex("#1c1917", "#e7e5e4", qB);
+        const stoneHi = blendHex("#292524", "#fafaf9", qB);
+        const stoneLo = blendHex("#0c0a09", "#a8a29e", qB);
+        const mortar = blendHex("#141210", "#78716c", qB);
+
+        const dirtCol = blendHex("#291d14", "#b08968", qB);
+        const sandCol = blendHex("#3b301b", "#e6ccb2", qB);
+        const pebbleCol = blendHex("#1c1917", "#a8a29e", qB);
+        const borderCol = blendHex("#141210", "#8c7a6b", qB);
+
+        octx.fillStyle = mortar;
+        octx.fillRect(0, 0, w, wallBottom);
+        for (let py = 0; py < wallBottom; py += 28) {
+          const rowIdx = Math.floor(py / 28);
+          const offset = rowIdx % 2 === 0 ? 0 : 28;
+          for (let px = -28; px < w + 28; px += 56) {
+            const tone = (rowIdx * 3 + Math.floor((px + 28) / 56)) % 3;
+            let col = tone === 0 ? stoneHi : tone === 1 ? stoneBase : stoneLo;
+            if (rand() < 0.08) col = stoneLo;
+            octx.fillStyle = col;
+            octx.fillRect(px + offset + 2, py + 2, 54, 26);
+          }
+        }
+
+        octx.fillStyle = borderCol;
+        octx.fillRect(0, wallBottom, w, h - wallBottom);
+        for (let py = wallBottom; py < h; py += 16) {
+          for (let px = 0; px < w; px += 16) {
+            const kind = (Math.floor(px / 16) * 7 + Math.floor((py - wallBottom) / 16) * 13) % 5;
+            let col = kind <= 1 ? dirtCol : kind <= 3 ? sandCol : pebbleCol;
+            if (rand() < 0.14) col = kind !== 4 ? pebbleCol : sandCol;
+            octx.fillStyle = col;
+            octx.fillRect(px + 1, py + 1, 15, 15);
+          }
+        }
+      }
+
+      if (state.bgCache.size >= 32) {
+        const firstKey = state.bgCache.keys().next().value;
+        state.bgCache.delete(firstKey);
+      }
+      state.bgCache.set(key, off);
+      return off;
+    }
+
+    function drawPixelGrid(x0, y0, scale, grid, palette) {
+      for (let r = 0; r < grid.length; r++) {
+        const row = grid[r];
+        for (let c = 0; c < row.length; c++) {
+          const col = palette[row[c]];
+          if (col) {
+            ctx.fillStyle = col;
+            ctx.fillRect(x0 + c * scale, y0 + r * scale, scale, scale);
+          }
+        }
+      }
+    }
+
+    function drawScene() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const wallBottom = Math.floor(h * 0.42);
+      const b = effectiveBrightness();
+      const mode = state.zone === "forest" ? "forest" : "dungeon";
+
+      const bg = getBackgroundCanvas(mode, w, h, wallBottom, b);
+      ctx.drawImage(bg, 0, 0);
+
+      ctx.strokeStyle = "#78716c";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, wallBottom);
+      ctx.lineTo(w, wallBottom);
+      ctx.stroke();
+
+      const objs = getObjects();
+      const labelColor = blendHex("#a8a29e", "#0f172a", b);
+      ctx.textAlign = "center";
+
+      if (state.zone === "forest") {
+        for (const tx of [240, 420, 560]) {
+          ctx.fillStyle = "#78350f";
+          ctx.fillRect(tx, wallBottom - 90, 20, 90);
+          ctx.fillStyle = "#15803d";
+          ctx.fillRect(tx - 24, wallBottom - 135, 68, 50);
+        }
+        const [gx1, gy1, gx2, gy2] = objs.dungeon_gate;
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(gx1, gy1, gx2 - gx1, gy2 - gy1);
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(gx1, gy1, gx2 - gx1, gy2 - gy1);
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(gx1 + 10, gy1 + 10, gx2 - gx1 - 20, gy2 - gy1 - 10);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 12px monospace";
+        ctx.fillText("던전 입구 [E]", (gx1 + gx2) / 2, gy1 - 8);
+      } else if (state.zone === "hall") {
+        const [tx1, ty1, tx2, ty2] = objs.torch;
+        ctx.fillStyle = "#78350f";
+        ctx.fillRect(tx1 + 14, ty1 + 16, 12, ty2 - (ty1 + 16));
+        ctx.fillStyle = state.torchLit ? "#fbbf24" : "#475569";
+        ctx.fillRect(tx1 + 10, ty1 + 2, 20, 16);
+        ctx.fillStyle = labelColor;
+        ctx.font = "bold 12px monospace";
+        ctx.fillText(state.torchLit ? "횃불 (불켜짐)" : "꺼진 횃불 [E]", (tx1 + tx2) / 2, ty1 - 8);
+
+        const doorSpecs = [
+          ["door_room1", "방 1 [열림]", true],
+          ["door_room2", "방 2" + (state.keys[0] ? " [열림]" : " [잠김]"), state.keys[0]],
+          ["door_room3", "방 3" + (state.keys[1] ? " [열림]" : " [잠김]"), state.keys[1]],
+        ];
+        for (const [name, dText, isOpen] of doorSpecs) {
+          const [x1, y1, x2, y2] = objs[name];
+          ctx.fillStyle = "#64748b";
+          ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+          ctx.strokeStyle = "#1e293b";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+          ctx.fillStyle = isOpen ? "#4ade80" : "#f87171";
+          ctx.fillRect(x1 + 8, y1 + 8, x2 - x1 - 16, y2 - y1 - 8);
+          ctx.fillStyle = labelColor;
+          ctx.font = "bold 12px monospace";
+          ctx.fillText(`${dText} [E]`, (x1 + x2) / 2, y1 - 8);
+        }
+
+        if (state.exitDoorSpawned) {
+          const [ex1, ey1, ex2, ey2] = objs.exit_door;
+          ctx.fillStyle = "#0284c7";
+          ctx.fillRect(ex1, ey1, ex2 - ex1, ey2 - ey1);
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(ex1, ey1, ex2 - ex1, ey2 - ey1);
+          ctx.fillStyle = "#7dd3fc";
+          ctx.fillRect(ex1 + 8, ey1 + 8, ex2 - ex1 - 16, ey2 - ey1 - 16);
+          ctx.fillStyle = labelColor;
+          ctx.font = "bold 12px monospace";
+          ctx.fillText("출구 문 [E]", (ex1 + ex2) / 2, ey1 - 8);
+        }
+      } else {
+        const roomNum = { room1: 1, room2: 2, room3: 3 }[state.zone];
+        const [bx1, by1, bx2, by2] = objs.back_to_hall;
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillRect(bx1, by1, bx2 - bx1, by2 - by1);
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx1, by1, bx2 - bx1, by2 - by1);
+        ctx.fillStyle = labelColor;
+        ctx.font = "bold 11px monospace";
+        ctx.fillText("홀로 나가기 [E]", (bx1 + bx2) / 2, by1 - 8);
+
+        const [tx1, ty1, tx2, ty2] = objs.table;
+        ctx.fillStyle = "#92400e";
+        ctx.fillRect(tx1, ty1, tx2 - tx1, ty2 - ty1);
+        ctx.strokeStyle = "#451a03";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(tx1, ty1, tx2 - tx1, ty2 - ty1);
+        ctx.fillStyle = labelColor;
+        ctx.font = "bold 12px monospace";
+        ctx.fillText(`방 ${roomNum} 탁자 [E]`, (tx1 + tx2) / 2, ty1 - 8);
+      }
+
+      for (const pt of state.particles) {
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(Math.floor(pt.x), Math.floor(pt.y), 7, 7);
+      }
+
+      const px = Math.floor(state.playerX);
+      const py = Math.floor(state.playerY);
+      drawPixelGrid(px, py, 3, EXPLORER_SPRITE, EXPLORER_PALETTE);
+
+      if (state.keyBannerText && performance.now() < state.keyBannerUntil) {
+        const cx = px + 18;
+        const topY = py - 18;
+        ctx.fillStyle = "#fef08a";
+        ctx.fillRect(cx - 72, topY - 12, 144, 20);
+        ctx.strokeStyle = "#b45309";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx - 72, topY - 12, 144, 20);
+        ctx.fillStyle = "#78350f";
+        ctx.font = "bold 12px monospace";
+        ctx.fillText(state.keyBannerText, cx, topY + 2);
+      }
+
+      const zoneNames = {
+        forest: "숲 속",
+        hall: "던전 홀",
+        room1: "던전 방 1 (산·염기 활용)",
+        room2: "던전 방 2 (산·염기 활용)",
+        room3: "던전 방 3 (산·염기 활용)",
+      };
+      const owned = state.keys.map((has, i) => (has ? `열쇠${i + 1}` : null)).filter(Boolean);
+      const keySummary = owned.length ? owned.join(", ") : "없음";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(10, 10, 490, 26);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(10, 10, 490, 26);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 12px monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(`위치: ${zoneNames[state.zone]} | 열쇠: ${keySummary} | 밝기: ${Math.floor(b * 100)}%`, 18, 27);
+    }
+
+    function updateLoop() {
+      const now = performance.now();
+      if (state.keyBannerText && now >= state.keyBannerUntil) {
+        state.keyBannerText = "";
+      }
+      if (state.torchLit && state.brightness < 1.0) {
+        state.brightness = Math.min(1.0, state.brightness + 0.015);
+      }
+      if (!state.tablePuzzleOpen && !state.escaped) {
+        const w = canvas.width;
+        const h = canvas.height;
+        const floorTop = Math.floor(h * 0.42) + 8;
+        const floorBottom = h - 56;
+        const leftBound = 36;
+        const rightBound = w - 68;
+
+        let dx = 0, dy = 0;
+        if (state.pressedKeys.has("a") || state.pressedKeys.has("left")) dx -= state.playerSpeed;
+        if (state.pressedKeys.has("d") || state.pressedKeys.has("right")) dx += state.playerSpeed;
+        if (state.pressedKeys.has("w") || state.pressedKeys.has("up")) dy -= state.playerSpeed;
+        if (state.pressedKeys.has("s") || state.pressedKeys.has("down")) dy += state.playerSpeed;
+
+        if (dx !== 0 || dy !== 0) {
+          state.playerX = Math.min(Math.max(state.playerX + dx, leftBound), rightBound);
+          state.playerY = Math.min(Math.max(state.playerY + dy, floorTop), floorBottom);
+        }
+      }
+
+      const active = [];
+      for (const pt of state.particles) {
+        pt.x += pt.vx + (Math.random() * 3 - 1.5);
+        pt.y += pt.vy + (Math.random() * 3 - 1.5);
+        pt.life -= 1;
+        if (pt.life > 0) active.push(pt);
+      }
+      state.particles = active;
+
+      drawScene();
+      requestAnimationFrame(updateLoop);
+    }
+
+    requestAnimationFrame(updateLoop);
+  </script>
+</body>
+</html>
