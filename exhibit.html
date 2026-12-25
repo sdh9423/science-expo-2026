@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>전시 모드 · 부광고 과학탐구 학술제</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1D3266">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="stylesheet" href="assets/fonts/pretendard/pretendard.css">
+  <link rel="stylesheet" href="assets/fonts/jua/jua.css">
+  <link rel="stylesheet" href="assets/css/exhibit.css">
+</head>
+<body>
+  <!-- 전시 화면 -->
+  <div class="stage" id="stage" aria-live="off">
+    <div class="stage__bg" id="bg"></div>
+    <div class="stage__media" id="media"></div>
+
+    <header class="top">
+      <p class="top__brand">2026 부광고등학교 과학탐구 학술제</p>
+      <p class="top__music" id="now-music" hidden></p>
+    </header>
+
+    <footer class="caption" id="caption">
+      <div class="caption__text">
+        <p class="caption__field" id="cap-field"></p>
+        <h1 class="caption__title" id="cap-title"></h1>
+        <p class="caption__names" id="cap-names"></p>
+        <p class="caption__concept" id="cap-concept"></p>
+      </div>
+      <div class="caption__qr">
+        <div id="cap-qr"></div>
+        <p>휴대폰으로<br>자세히 보기</p>
+      </div>
+    </footer>
+    <div class="progress"><div class="progress__bar" id="bar"></div></div>
+
+    <p class="sound-hint" id="sound-hint" hidden>화면을 한 번 누르면 음악이 나와요</p>
+
+    <nav class="controls" id="controls" aria-label="전시 조작">
+      <button type="button" data-act="prev">◀ 이전</button>
+      <button type="button" data-act="pause" id="btn-pause">❚❚ 멈춤</button>
+      <button type="button" data-act="next">다음 ▶</button>
+      <button type="button" data-act="music" id="btn-music">♪ 음악 끄기</button>
+      <button type="button" data-act="full">전체 화면</button>
+      <button type="button" data-act="home">처음 화면</button>
+    </nav>
+  </div>
+
+  <!-- 시작 화면 -->
+  <section class="setup" id="setup">
+    <div class="setup__card">
+      <p class="setup__label">지능형 과학실 · 전시 모드</p>
+      <h1>과학미술 슬라이드 + 과학음악 + 과학영상</h1>
+      <ul class="setup__list">
+        <li>그림 <b id="n-img">-</b>장이 차례로 넘어가요.</li>
+        <li>배경음악 <b id="n-music">-</b>곡이 이어서 나와요.</li>
+        <li>영상 <b id="n-video">0</b>개가 그림 사이사이에 재생돼요. 영상이 나올 때는 배경음악이 잠시 멈춰요.</li>
+      </ul>
+
+      <label class="setup__row">그림 한 장 보여 주는 시간
+        <select id="sec">
+          <option value="6">6초</option>
+          <option value="8" selected>8초</option>
+          <option value="10">10초</option>
+          <option value="15">15초</option>
+        </select>
+      </label>
+
+      <button type="button" class="setup__start" id="start">▶ 전시 시작</button>
+      <p class="setup__auto" id="auto-msg"></p>
+
+      <details class="setup__files">
+        <summary>영상·음악 파일 넣기 (한 번만 하면 이 컴퓨터에 기억돼요)</summary>
+        <p>과학영상은 구글 드라이브에 있어서 이 화면에서 바로 재생할 수 없어요.
+          영상 파일(mp4)을 이 컴퓨터에 내려받은 뒤 아래 버튼으로 골라 주세요.
+          파일 이름에 작품 제목이나 작품 번호(예: <code>w-2026-004</code>)가 들어 있으면 작품 이름이 자동으로 붙어요.
+          음악 파일(mp3)을 고르면 배경음악에 더해져요.</p>
+        <p>고른 파일은 인터넷에 올라가지 않고 이 컴퓨터의 브라우저에만 저장돼요.</p>
+        <input type="file" id="files" accept="video/*,audio/*" multiple>
+        <ul id="file-list" class="setup__filelist"></ul>
+        <button type="button" id="clear-files" class="setup__clear">저장한 파일 모두 지우기</button>
+      </details>
+
+      <p class="setup__tip">조작: ← → 이전·다음 · 스페이스 멈춤 · M 음악 끄기/켜기 · F 전체 화면 · Esc 처음 화면</p>
+    </div>
+  </section>
+
+  <script src="assets/vendor/qrcode-generator/qrcode.js"></script>
+  <script src="assets/js/exhibit.js"></script>
+</body>
+</html>

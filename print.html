@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>인쇄용 · 과학 글 작품 모음</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="stylesheet" href="assets/fonts/pretendard/pretendard.css">
+  <link rel="stylesheet" href="assets/fonts/jua/jua.css">
+  <link rel="stylesheet" href="assets/css/print.css">
+</head>
+<body>
+  <div class="toolbar">
+    <p><b>인쇄용 페이지</b> · 과학소설·시·에세이와 자유 분야 과학보고서를 작품마다 새 쪽에서 시작해요.
+      <span id="count"></span></p>
+    <p>인쇄 창에서 <b>용지 A4</b>, <b>배경 그래픽 켜기</b>를 고르면 색이 함께 나와요.</p>
+    <button type="button" onclick="window.print()">인쇄하기</button>
+  </div>
+  <main id="works"><p class="loading">작품을 불러오는 중이에요…</p></main>
+
+  <script src="assets/vendor/qrcode-generator/qrcode.js"></script>
+  <script src="assets/js/print.js"></script>
+</body>
+</html>
