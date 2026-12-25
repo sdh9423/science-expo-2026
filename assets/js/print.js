@@ -11,7 +11,7 @@
   var onlyId = params.get('id');
 
   // 마지막 쪽에 몇 줄만 넘어가는 글은 글자를 조금 줄여서 쪽 수를 맞춰요 (작품 번호를 여기에 적어요)
-  var TIGHT = ['w-2026-068'];
+  var TIGHT = ['w-2026-068', 'w-2026-012'];
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -69,7 +69,20 @@
       art.appendChild(info);
 
       var m = w.media || {};
-      if (m.type === 'text' && m.text) {
+      if (w.print && w.print.length) {
+        // 인쇄용으로 따로 정리한 글·그림 (works.json 의 "print")
+        w.print.forEach(function (b) {
+          if (b.type === 'text') art.appendChild(el('div', 'work__body' + (TIGHT.indexOf(w.id) !== -1 ? ' work__body--tight' : ''), b.text));
+          else if (b.type === 'subtitle') art.appendChild(el('p', 'work__sub', b.text));
+          else if (b.type === 'heading') art.appendChild(el('h2', 'work__h2', b.text));
+          else if (b.type === 'image') {
+            var fig = el('img', 'work__fig work__fig--' + (b.size || 'wide'));
+            fig.src = b.src;
+            fig.alt = b.alt || '';
+            art.appendChild(fig);
+          }
+        });
+      } else if (m.type === 'text' && m.text) {
         var body = el('div', 'work__body', m.text);
         if (m.text.length < 600) body.classList.add('work__body--short');
         if (TIGHT.indexOf(w.id) !== -1) body.classList.add('work__body--tight');

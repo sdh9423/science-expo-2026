@@ -34,7 +34,13 @@ body { margin: 0; color: #1b2540; font-family: var(--font-body); background: #ee
 
 .work__body { font-size: 11pt; line-height: 1.8; white-space: pre-line; word-break: keep-all; orphans: 3; widows: 3; }
 .work__body--short { font-size: 12.5pt; line-height: 1.75; text-align: center; padding: 2mm 0; }
-.work__body--tight { font-size: 10.5pt; line-height: 1.7; }
+.work__sub { margin: 0 0 4mm; font-size: 11pt; font-weight: 700; color: var(--navy); }
+.work__h2 { margin: 6mm 0 2mm; font-size: 12pt; color: var(--navy); }
+.work__fig { display: block; margin: 3mm auto 4mm; break-inside: avoid; }
+.work__fig--photo { width: 68mm; border-radius: 3mm; }
+.work__fig--wide { width: 78%; }
+.work__body + .work__body { margin-top: 0; }
+.work__body--tight { font-size: 10.5pt; line-height: 1.65; }
 .work__img { display: block; max-width: 100%; margin: 0 auto; border: 1px solid #dfe5ee; }
 .work__img--first { max-height: 165mm; }
 .work__img--page { max-height: 250mm; margin-top: 6mm; }
