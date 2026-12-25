@@ -10,6 +10,9 @@
   var params = new URLSearchParams(location.search);
   var onlyId = params.get('id');
 
+  // 마지막 쪽에 몇 줄만 넘어가는 글은 글자를 조금 줄여서 쪽 수를 맞춰요 (작품 번호를 여기에 적어요)
+  var TIGHT = ['w-2026-068'];
+
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -69,18 +72,16 @@
       if (m.type === 'text' && m.text) {
         var body = el('div', 'work__body', m.text);
         if (m.text.length < 600) body.classList.add('work__body--short');
+        if (TIGHT.indexOf(w.id) !== -1) body.classList.add('work__body--tight');
         art.appendChild(body);
       } else if (m.type === 'image') {
-        // 그림 작품은 크기를 줄여서 한 쪽에 모두 들어가게 해요 (2장이면 나란히)
-        var urls = m.urls || (m.url ? [m.url] : []);
-        var grid = el('div', 'work__imgs work__imgs--' + Math.min(urls.length, 2));
-        urls.forEach(function (u, i) {
-          var img = el('img', 'work__img');
+        // 그림 작품: 첫 장은 설명 아래에 줄여서 넣고, 둘째 장부터는 한 장씩 새 쪽에 크게 넣어요
+        (m.urls || (m.url ? [m.url] : [])).forEach(function (u, i) {
+          var img = el('img', 'work__img' + (i === 0 ? ' work__img--first' : ' work__img--page'));
           img.src = u;
           img.alt = w.title + ' ' + (i + 1) + '쪽';
-          grid.appendChild(img);
+          art.appendChild(img);
         });
-        art.appendChild(grid);
       } else {
         art.appendChild(el('p', 'work__body', '작품 내용은 온라인 전시관에서 볼 수 있어요.'));
       }
