@@ -264,8 +264,7 @@
         el('h3', { className: 'card__title', text: w.title }),
         w.format ? el('p', { className: 'card__format', text: w.format }) : null,
         el('p', { className: 'card__meta' }, [
-          el('span', { text: creatorsText(w, true) }),
-          el('span', { text: formatDate(w.date) })
+          el('span', { text: creatorsText(w, true) })
         ]),
         w.concept ? el('div', null, [el('span', { className: 'tag', text: w.concept })]) : null
       ])
@@ -392,7 +391,7 @@
     $('work-title').textContent = w.title || '';
     $('work-format').hidden = !w.format;
     $('work-format').textContent = w.format || '';
-    var meta = [creatorsText(w, false), formatDate(w.date)];
+    var meta = [creatorsText(w, false)];
     if (state.site.showAward && w.award) meta.push(w.award);
     $('work-meta').textContent = meta.filter(Boolean).join('  |  ');
     $('work-concept').textContent = w.concept || '';

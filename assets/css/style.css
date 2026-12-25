@@ -146,6 +146,7 @@ a:hover { color: var(--blue); }
 .main { max-width: 1160px; margin: 0 auto; padding: 40px 20px 48px; outline: none; }
 .status { margin: 0 0 24px; font-size: 16px; color: var(--navy-soft); }
 .status:empty { display: none; }
+.order-note { margin: 0 0 12px; font-size: 13px; color: var(--navy-soft); text-align: right; }
 .status--error {
   background: var(--white); border-radius: 18px; padding: 18px 20px;
   box-shadow: 0 0 0 2.5px var(--navy); color: var(--navy);
