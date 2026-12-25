@@ -71,12 +71,16 @@
         if (m.text.length < 600) body.classList.add('work__body--short');
         art.appendChild(body);
       } else if (m.type === 'image') {
-        (m.urls || (m.url ? [m.url] : [])).forEach(function (u, i) {
+        // 그림 작품은 크기를 줄여서 한 쪽에 모두 들어가게 해요 (2장이면 나란히)
+        var urls = m.urls || (m.url ? [m.url] : []);
+        var grid = el('div', 'work__imgs work__imgs--' + Math.min(urls.length, 2));
+        urls.forEach(function (u, i) {
           var img = el('img', 'work__img');
           img.src = u;
           img.alt = w.title + ' ' + (i + 1) + '쪽';
-          art.appendChild(img);
+          grid.appendChild(img);
         });
+        art.appendChild(grid);
       } else {
         art.appendChild(el('p', 'work__body', '작품 내용은 온라인 전시관에서 볼 수 있어요.'));
       }
