@@ -1,56 +1,84 @@
-/* 인쇄용 페이지(print.html) — A4 세로 */
+/* 인쇄용 페이지(print.html) — 과학실 게시용 A4 (시안 C: 컬러 띠 + 점무늬)
+   분야 색은 assets/js/print.js 의 CATS 에서 바꿔요. */
 :root {
   --navy: #1D3266;
-  --blue: #2F7FD8;
-  --sky: #E4F2FC;
-  --cream: #FFF1C2;
   --font-body: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
   --font-display: 'Jua', var(--font-body);
 }
-@page { size: A4; margin: 16mm 16mm 14mm; }
+@page { size: A4; margin: 0; }
 * { box-sizing: border-box; }
-body { margin: 0; color: #1b2540; font-family: var(--font-body); background: #eef2f7; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; color: #1b2540; font-family: var(--font-body); background: #e9edf3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
-.toolbar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 12px 20px; background: var(--navy); color: #fff; font-size: 14px; }
+.toolbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 12px 20px; background: var(--navy); color: #fff; font-size: 14px; }
 .toolbar p { margin: 0; }
 .toolbar button { margin-left: auto; padding: 8px 18px; border: 0; border-radius: 10px; background: #FFC83D; color: var(--navy); font: inherit; font-weight: 800; cursor: pointer; }
 .loading { padding: 40px; text-align: center; }
 
-.work { width: 210mm; min-height: 297mm; margin: 20px auto; padding: 16mm; background: #fff; box-shadow: 0 4px 20px rgba(0,0,0,.12); }
+/* ---------- 쪽(A4) ---------- */
+.sheet {
+  --c: #2F7FD8;
+  position: relative; width: 210mm; height: 297mm; margin: 20px auto; overflow: hidden;
+  background-color: var(--c);
+  background-image: radial-gradient(rgba(255,255,255,.5) 0.55mm, transparent 0.6mm);
+  background-size: 4.6mm 4.6mm;
+  box-shadow: 0 6px 24px rgba(0,0,0,.18);
+}
+.sheet__tab {
+  position: absolute; z-index: 2; left: 12mm; top: 10mm; height: 15mm;
+  display: flex; align-items: center; gap: 2.4mm; padding: 0 6mm 1.2mm;
+  background: #fff; border: 0.8mm solid var(--navy); border-bottom: 0; border-radius: 4.5mm 4.5mm 0 0;
+  font-family: var(--font-display); font-size: 17pt; color: var(--navy);
+}
+.sheet__tab img { width: 8.5mm; height: 8.5mm; }
+.sheet__card {
+  position: absolute; left: 9mm; right: 9mm; top: 24mm; bottom: 9mm;
+  display: flex; flex-direction: column;
+  padding: 9mm 11mm 6mm; background: #fff; border: 0.8mm solid var(--navy); border-radius: 6mm;
+}
 
-.work__head { display: flex; gap: 6mm; align-items: flex-start; padding-bottom: 5mm; border-bottom: 2.5px solid var(--navy); }
-.work__headtext { flex: 1; min-width: 0; }
-.work__event { margin: 0 0 2mm; font-size: 9.5pt; color: #4a5a80; }
-.work__field { display: inline-block; margin: 0 0 2mm; padding: .4mm 3mm; border-radius: 99px; background: var(--sky); color: var(--blue); font-weight: 800; font-size: 9.5pt; }
-.work__title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 24pt; line-height: 1.2; color: var(--navy); word-break: keep-all; }
-.work__names { margin: 2mm 0 0; font-weight: 700; font-size: 12pt; }
-.work__qr { width: 24mm; text-align: center; font-size: 7.5pt; color: #4a5a80; }
-.work__qr svg { display: block; width: 24mm; height: 24mm; }
+/* ---------- 작품 첫 쪽 머리 ---------- */
+.wk__head { display: flex; gap: 6mm; align-items: flex-start; }
+.wk__ht { flex: 1; min-width: 0; }
+.wk__event { margin: 0 0 1.5mm; font-size: 9.5pt; color: #4a5a80; }
+.wk__title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 27pt; line-height: 1.18; color: var(--navy); word-break: keep-all; }
+.wk__names { margin: 2mm 0 0; font-weight: 800; font-size: 13pt; color: var(--c); }
+.wk__qr { width: 22mm; text-align: center; font-size: 7pt; color: #4a5a80; }
+.wk__qr svg { display: block; width: 22mm; height: 22mm; margin-bottom: 1mm; }
+.wk__info { display: grid; grid-template-columns: 25mm 1fr; gap: 1.2mm 3mm; margin: 5mm 0 5mm; padding: 3.5mm 4.5mm; border-radius: 3.5mm; background: #F4F7FB; border-left: 1.6mm solid var(--c); font-size: 9pt; line-height: 1.55; }
+.wk__info dt { font-weight: 800; color: var(--navy); }
+.wk__info dd { margin: 0; white-space: pre-line; }
+.wk__cont { margin: 0 0 4mm; padding-bottom: 2.5mm; border-bottom: 0.4mm dashed var(--c); font-family: var(--font-display); font-size: 13pt; color: var(--navy); }
 
-.work__info { margin: 5mm 0 6mm; padding: 4mm 5mm; border-radius: 4mm; background: #F6F9FD; font-size: 9.5pt; line-height: 1.6; }
-.work__info dl { margin: 0; display: grid; grid-template-columns: 26mm 1fr; gap: 1.5mm 3mm; }
-.work__info dt { font-weight: 800; color: var(--navy); }
-.work__info dd { margin: 0; white-space: pre-line; }
+/* ---------- 본문 ---------- */
+.wk__body { flex: 1; min-height: 0; overflow: hidden; }
+.wk__p { margin: 0 0 0.85em; font-size: 11pt; line-height: 1.8; white-space: pre-line; word-break: keep-all; }
+.lv1 .wk__p { font-size: 10.5pt; line-height: 1.7; }
+.lv2 .wk__p { font-size: 10pt; line-height: 1.62; }
+.sheet--poem .wk__p { font-size: 13pt; line-height: 1.95; text-align: center; margin-bottom: 1.1em; }
+.sheet--poem.lv1 .wk__p { font-size: 12pt; line-height: 1.85; }
+.sheet--poem.lv2 .wk__p { font-size: 11pt; line-height: 1.75; }
+.wk__sub { margin: 0 0 3mm; font-size: 11pt; font-weight: 800; color: var(--navy); }
+.wk__h2 { margin: 2mm 0 2mm; font-size: 12pt; color: var(--navy); }
+.wk__img { display: block; max-width: 100%; margin: 1mm auto 4mm; border-radius: 2mm; }
+.wk__img--photo { max-width: 70mm; }
+.wk__img--wide { max-width: 80%; }
+.wk__foot { margin: 3mm 0 0; padding-top: 2mm; border-top: 0.3mm solid #dde3ec; font-size: 7.5pt; color: #6b7894; }
 
-.work__body { font-size: 11pt; line-height: 1.8; white-space: pre-line; word-break: keep-all; orphans: 3; widows: 3; }
-.work__body--short { font-size: 12.5pt; line-height: 1.75; text-align: center; padding: 2mm 0; }
-.work__sub { margin: 0 0 4mm; font-size: 11pt; font-weight: 700; color: var(--navy); }
-.work__h2 { margin: 6mm 0 2mm; font-size: 12pt; color: var(--navy); }
-.work__fig { display: block; margin: 3mm auto 4mm; break-inside: avoid; }
-.work__fig--photo { width: 68mm; border-radius: 3mm; }
-.work__fig--wide { width: 78%; }
-.work__body + .work__body { margin-top: 0; }
-.work__body--tight { font-size: 10.5pt; line-height: 1.65; }
-.work__img { display: block; max-width: 100%; margin: 0 auto; border: 1px solid #dfe5ee; }
-.work__img--first { max-height: 165mm; }
-.work__img--page { max-height: 250mm; margin-top: 6mm; }
-@media print { .work__img--page { break-before: page; margin-top: 0; } }
-
-.work__foot { margin-top: 8mm; padding-top: 3mm; border-top: 1px solid #ccd5e3; font-size: 8pt; color: #6b7894; }
+/* ---------- 묶음 표지 ---------- */
+.sheet--cover .sheet__card { justify-content: center; align-items: center; text-align: center; padding: 16mm; }
+.cover__event { margin: 0; font-size: 12pt; color: #4a5a80; }
+.cover__en { margin: 8mm 0 0; font-weight: 800; letter-spacing: .3em; font-size: 12pt; color: var(--c); }
+.cover__title { margin: 2mm 0 0; font-family: var(--font-display); font-weight: 400; font-size: 64pt; line-height: 1.1; color: var(--navy); }
+.cover__sub { margin: 2mm 0 0; font-size: 14pt; font-weight: 700; color: var(--navy); }
+.cover__count { display: inline-block; margin: 6mm 0 10mm; padding: 1.5mm 6mm; border-radius: 99px; background: var(--c); color: #fff; font-weight: 800; font-size: 13pt; }
+.cover__list { margin: 0; padding: 0; list-style: none; width: 100%; max-width: 140mm; counter-reset: n; }
+.cover__list li { display: flex; gap: 4mm; align-items: baseline; padding: 3mm 0; border-bottom: 0.3mm dashed #c9d3e2; text-align: left; counter-increment: n; }
+.cover__list li::before { content: counter(n); flex: 0 0 8mm; height: 8mm; line-height: 8mm; border-radius: 50%; background: var(--c); color: #fff; text-align: center; font-weight: 800; font-size: 10pt; align-self: center; }
+.cover__wt { flex: 1; font-family: var(--font-display); font-size: 14pt; color: var(--navy); }
+.cover__wn { font-size: 11pt; font-weight: 700; color: #4a5a80; }
 
 @media print {
   body { background: #fff; }
   .toolbar { display: none; }
-  .work { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
-  .work + .work { break-before: page; }
+  .sheet { margin: 0; box-shadow: none; break-after: page; }
 }
